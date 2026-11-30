@@ -102,7 +102,7 @@ sequenceDiagram
 |---|---|---|
 | `DATABASE_URL` | api | PostgreSQL |
 | `PORT` | api | за замовчуванням 3001 |
-| `TRUST_PROXY` | api | `loopback` локально; кількість хопів або підмережа на хостингу |
+| `TRUST_PROXY` | api | `loopback` локально, `true` на Render (браузер → Vercel → проксі Render → API) |
 | `WEB_ORIGIN` | api | CORS для прямих запитів |
 | `GOOGLE_CLIENT_ID` | api | OAuth Client ID; порожньо — Google-вхід вимкнено |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | api | Cloudflare Turnstile; порожньо — вимкнено |
@@ -122,3 +122,14 @@ sequenceDiagram
 1. У Cloudflare Dashboard → Turnstile додай сайт (`localhost` і прод-домен).
 2. Ключі впиши в `TURNSTILE_SITE_KEY` і `TURNSTILE_SECRET_KEY`.
 3. Для локальної перевірки підходять тестові ключі з `.env.example`.
+
+## 8. Деплой
+
+| Частина | Хостинг | Налаштування |
+|---|---|---|
+| БД | Neon, регіон Frankfurt | direct connection string → `DATABASE_URL` на Render |
+| API | Render, Blueprint `render.yaml` | білд ставить залежності, збирає slot-engine та API, накочує міграції |
+| Web | Vercel, Root Directory `apps/web` | `API_URL=https://<api>.onrender.com` |
+| Keep-alive | cron-job.org | `GET https://<web>.vercel.app/api/health` кожні 10 хв |
+
+`/health` не звертається до БД, щоб пінгер не тримав Neon активним; `/health/db` перевіряє БД вручну.

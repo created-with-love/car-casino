@@ -47,8 +47,10 @@ describe('Car Casino API (e2e)', () => {
     expect(user.balance >= 0n).toBe(true);
   }
 
-  it('/health', () =>
-    request(app.getHttpServer()).get('/health').expect(200, { status: 'ok', db: 'up' }));
+  it('/health — без БД, /health/db — з БД', async () => {
+    await request(app.getHttpServer()).get('/health').expect(200, { status: 'ok' });
+    await request(app.getHttpServer()).get('/health/db').expect(200, { status: 'ok', db: 'up' });
+  });
 
   it('/slots/car/info', async () => {
     const res = await request(app.getHttpServer()).get('/slots/car/info').expect(200);

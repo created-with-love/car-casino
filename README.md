@@ -165,6 +165,19 @@ Open http://localhost:3000, sign up and play.
 
 Google sign-in and Turnstile are optional: without keys the button and the widget simply don't appear. To try Turnstile locally, use Cloudflare's always-pass test keys listed in [`.env.example`](./.env.example).
 
+## Deployment
+
+Everything runs on free tiers, the same way as my other project, [Arkana](https://github.com/created-with-love/tarot-app):
+
+| Piece | Host | Notes |
+|---|---|---|
+| Frontend | Vercel (Hobby) | Root directory `apps/web`; `API_URL` points to the API |
+| API | Render (free) | Blueprint in [`render.yaml`](./render.yaml); migrations run during the build |
+| Database | Neon (free) | Frankfurt region, next to Render; use the **direct** (non-pooled) connection string |
+| Keep-alive | cron-job.org | `GET /api/health` every 10 min. It deliberately doesn't touch the database, so Neon can still scale to zero. `/api/health/db` checks the DB on demand |
+
+The web app sends a strict Content-Security-Policy that allows only Google Identity and Cloudflare Turnstile, plus HSTS, `frame-ancestors 'none'` and `noindex`.
+
 ## API
 
 | Method | Path | |

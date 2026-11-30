@@ -1,0 +1,29 @@
+# Render Blueprint для NestJS API (безкоштовний web service).
+services:
+  - type: web
+    name: car-casino-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    # postinstall у корені збирає packages/slot-engine; міграції — під час білду.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter api build && pnpm --filter api db:deploy
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Neon connection string (direct, не pooled)
+      # Запит іде браузер → Vercel → проксі Render → API; IP клієнта — найлівіший у X-Forwarded-For.
+      - key: TRUST_PROXY
+        value: "true"
+      - key: WEB_ORIGIN
+        sync: false # https://<твій-проєкт>.vercel.app
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
