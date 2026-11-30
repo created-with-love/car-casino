@@ -19,6 +19,8 @@ export interface ThemeConfig {
   icon: string;
   name: L;
   logo: string;
+  /** Іконка, що крутиться на кнопці SPIN під час оберту */
+  spinIcon: string;
   gameName: string;
   gameEmoji: string;
   bonusName: L; // «Нітро» / «Снігопад»
@@ -46,6 +48,7 @@ export const THEME_CONFIG: Record<Theme, ThemeConfig> = {
     icon: "🏎️",
     name: { uk: "Авто", en: "Cars" },
     logo: "🏁",
+    spinIcon: "🏁",
     gameName: "Nitro Reels",
     gameEmoji: "🏎️",
     bonusName: { uk: "Нітро", en: "Nitro" },
@@ -86,6 +89,7 @@ export const THEME_CONFIG: Record<Theme, ThemeConfig> = {
     icon: "🎄",
     name: { uk: "Новий рік", en: "Holidays" },
     logo: "🎅",
+    spinIcon: "🎅",
     gameName: "Jingle Reels",
     gameEmoji: "🎅",
     bonusName: { uk: "Снігопад", en: "Snowfall" },

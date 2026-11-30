@@ -146,6 +146,27 @@ describe('Car Casino API (e2e)', () => {
       expect(login.body.message).toContain('Google');
     });
 
+    it('redirect-режим (мобільний): form POST → сесія і 303 у гру; підмінений CSRF → назад на вхід', async () => {
+      stubGoogle({ sub: `g-${randomUUID()}`, email: 'm@example.com', email_verified: true, given_name: 'Mobile' });
+      const ok = await request(app.getHttpServer())
+        .post('/auth/google/redirect')
+        .set('Cookie', 'g_csrf_token=abc123')
+        .type('form')
+        .send({ credential, g_csrf_token: 'abc123' })
+        .expect(303);
+      expect(ok.headers.location).toBe('/slots/car');
+      expect(String(ok.headers['set-cookie'])).toMatch(/sid=.+HttpOnly/i);
+
+      const bad = await request(app.getHttpServer())
+        .post('/auth/google/redirect')
+        .set('Cookie', 'g_csrf_token=abc123')
+        .type('form')
+        .send({ credential, g_csrf_token: 'evil' })
+        .expect(303);
+      expect(bad.headers.location).toBe('/login?error=google');
+      expect(bad.headers['set-cookie']).toBeUndefined();
+    });
+
     it('невалідний токен або непідтверджений email → 401', async () => {
       stubGoogle(new Error('bad signature'));
       await request(app.getHttpServer()).post('/auth/google').send({ credential }).expect(401);

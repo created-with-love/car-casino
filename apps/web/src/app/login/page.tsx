@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Turnstile } from "@/components/auth/Turnstile";
 import { api, ApiError } from "@/lib/api";
@@ -23,6 +23,13 @@ export default function LoginPage() {
   // Токени Turnstile одноразові: після кожної невдалої спроби перемальовуємо віджет.
   const [captchaKey, setCaptchaKey] = useState(0);
   const needCaptcha = !!config?.turnstileSiteKey;
+
+  // Повернення з redirect-входу Google з помилкою
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("error") === "google") {
+      setError(tr("Не вдалося увійти через Google. Спробуй ще раз.", "Google sign-in didn’t go through. Please try again."));
+    }
+  }, [tr]);
 
   async function done() {
     await refresh();

@@ -8,7 +8,7 @@ import { loadScript } from "@/lib/useAuthConfig";
 interface GoogleId {
   accounts: {
     id: {
-      initialize(o: { client_id: string; callback: (r: { credential: string }) => void }): void;
+      initialize(o: { client_id: string; callback?: (r: { credential: string }) => void; ux_mode?: "popup" | "redirect"; login_uri?: string }): void;
       renderButton(el: HTMLElement, o: Record<string, unknown>): void;
     };
   };
@@ -38,8 +38,18 @@ export function GoogleButton({
       .then(() => {
         if (cancelled || !ref.current) return;
         const google = (window as unknown as { google: GoogleId }).google;
-        google.accounts.id.initialize({
+        // На мобільних popup відкривається новою вкладкою й часто «зависає» білим екраном,
+        // тож там Google сам робить POST на наш API і повертає гравця в гру (redirect-режим).
+        const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 640;
+        if (mobile) {
+          google.accounts.id.initialize({
+            client_id: clientId,
+            ux_mode: "redirect",
+            login_uri: `${window.location.origin}/api/auth/google/redirect`,
+          });
+        } else google.accounts.id.initialize({
           client_id: clientId,
+          ux_mode: "popup",
           callback: async ({ credential }) => {
             setBusy(true);
             try {

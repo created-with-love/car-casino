@@ -56,9 +56,9 @@ button:disabled {
   color: transparent;
 }
 
-/* Скляна картка з тонкою неоновою рамкою, що підсвічується на hover */
+/* Скляна картка з тонкою неоновою рамкою, що підсвічується на hover.
+   Без position тут: стилі поза @layer перебивають утиліти Tailwind (fixed/sticky). */
 .glass {
-  position: relative;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
     rgba(13, 10, 24, 0.82);
@@ -548,4 +548,13 @@ button:disabled {
   border-color: rgba(159, 220, 255, 0.5);
   background: linear-gradient(90deg, rgba(77, 195, 255, 0.22), rgba(255, 255, 255, 0.12), rgba(77, 195, 255, 0.22));
   color: #e8f7ff;
+}
+
+/* Нижня панель керування на мобільному: майже непрозора, щоб під нею не просвічував контент */
+@media (max-width: 639px) {
+  .glass.dock,
+  [data-theme="xmas"] .glass.dock {
+    background: rgba(11, 9, 22, 0.97);
+    box-shadow: 0 -12px 30px -10px rgba(0, 0, 0, 0.8);
+  }
 }

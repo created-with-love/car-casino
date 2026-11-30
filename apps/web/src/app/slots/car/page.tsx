@@ -49,6 +49,7 @@ export default function CarSlotPage() {
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [nonce, setNonce] = useState<number | null>(null);
+  const [tab, setTab] = useState<"paytable" | "history" | "fair">("paytable");
   const spinningRef = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -132,9 +133,9 @@ export default function CarSlotPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 sm:gap-6 sm:py-8">
+    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-2 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-4 sm:gap-6 sm:px-4 sm:py-8">
       <div className="flex items-end justify-between gap-3">
-        <h1 className="font-display text-2xl sm:text-4xl">
+        <h1 className="font-display px-1 text-xl sm:px-0 sm:text-4xl">
           {cfg.gameEmoji} <span className="text-gradient">{cfg.gameName}</span>
         </h1>
         <span className="hidden text-xs text-neutral-400 sm:inline">5×3 · {tr("20 ліній", "20 lines")} · RTP ≈ 96%</span>
@@ -174,9 +175,10 @@ export default function CarSlotPage() {
         ) : null}
       </div>
 
-      <div className="glass flex flex-col items-center gap-4 rounded-3xl p-4 sm:flex-row sm:justify-between sm:p-5">
+      {/* Керування: на мобільному — закріплена панель унизу екрана, під великий палець */}
+      <div className="glass dock fixed inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2.5 rounded-t-3xl border-b-0 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:static sm:flex-row sm:justify-between sm:gap-4 sm:rounded-3xl sm:border-b sm:p-5">
         <div className="flex w-full flex-col items-center gap-2 sm:w-auto sm:items-start">
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-neutral-400">{tr("Ставка", "Bet")}</span>
+          <span className="hidden text-[11px] font-semibold uppercase tracking-widest text-neutral-400 sm:block">{tr("Ставка", "Bet")}</span>
           <div className="grid w-full grid-cols-6 gap-1 sm:flex sm:w-auto sm:gap-1.5" role="radiogroup" aria-label={tr("Ставка", "Bet")}>
             {BET_OPTIONS.map((b) => (
               <button
@@ -200,10 +202,10 @@ export default function CarSlotPage() {
           <button
             onClick={doSpin}
             disabled={spinning || loading || !canAfford}
-            className="btn-primary font-display h-16 w-full rounded-2xl px-12 text-xl disabled:opacity-60 sm:w-64"
+            className={`btn-primary font-display h-14 w-full rounded-2xl px-12 text-xl sm:h-16 sm:w-64 ${spinning ? "" : "disabled:opacity-60"}`}
           >
             {spinning ? (
-              <span className="inline-block animate-spin">🏁</span>
+              <span className="inline-block animate-spin">{cfg.spinIcon}</span>
             ) : freeSpins > 0 ? (
               `FREE SPIN · ${freeSpins}`
             ) : (
@@ -214,13 +216,34 @@ export default function CarSlotPage() {
         </div>
       </div>
 
+      {/* Мобільні вкладки: одна секція за раз; на sm+ видно все */}
+      <div role="tablist" className="glass flex rounded-2xl p-1 text-sm sm:hidden">
+        {(
+          [
+            ["paytable", tr("Виплати", "Paytable")],
+            ["history", tr("Історія", "History")],
+            ["fair", tr("Чесна гра", "Fair play")],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`flex-1 rounded-xl py-2 font-semibold transition ${tab === id ? "bg-white/15 text-white" : "text-neutral-400"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="glass rounded-3xl p-5">
+        <section className={`glass rounded-3xl p-5 ${tab === "paytable" ? "" : "hidden sm:block"}`}>
           <h2 className="font-display mb-3 text-lg">{tr("Таблиця виплат", "Paytable")}</h2>
           <Paytable />
         </section>
-        <div className="flex flex-col gap-5">
-          <section className="glass rounded-3xl p-5">
+        <div className={`flex-col gap-5 ${tab === "paytable" ? "hidden sm:flex" : "flex"}`}>
+          <section className={`glass rounded-3xl p-5 ${tab === "history" ? "" : "hidden sm:block"}`}>
             <h2 className="font-display mb-3 text-lg">{tr("Останні оберти", "Recent spins")}</h2>
             {history.length === 0 ? (
               <p className="text-sm text-neutral-500">{tr("Поки порожньо — час крутити!", "Nothing yet — time to spin!")}</p>
@@ -245,7 +268,11 @@ export default function CarSlotPage() {
               </ul>
             )}
           </section>
-          {me && <FairPlayCard nonce={nonce} />}
+          {me && (
+            <div className={tab === "fair" ? "" : "hidden sm:block"}>
+              <FairPlayCard nonce={nonce} />
+            </div>
+          )}
         </div>
       </div>
     </main>

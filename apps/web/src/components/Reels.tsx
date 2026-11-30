@@ -93,7 +93,7 @@ function Reel({
   return (
     <div
       ref={reelRef}
-      className="relative h-[calc(3*var(--cell))] overflow-hidden rounded-xl bg-gradient-to-b from-[#15112a] via-[#211b3a] to-[#15112a] shadow-[inset_0_0_18px_rgba(0,0,0,0.85)]"
+      className="relative h-[calc(3*var(--cell-h))] overflow-hidden rounded-xl bg-gradient-to-b from-[#15112a] via-[#211b3a] to-[#15112a] shadow-[inset_0_0_18px_rgba(0,0,0,0.85)]"
     >
       <div ref={stripRef} className="will-change-transform">
         {strip.map((s, i) => {
@@ -102,7 +102,7 @@ function Reel({
           return (
             <div
               key={i}
-              className={`reel-cell relative m-1 flex h-[calc(var(--cell)-0.5rem)] items-center justify-center rounded-xl ${
+              className={`reel-cell relative m-1 flex h-[calc(var(--cell-h)-0.5rem)] items-center justify-center rounded-xl ${
                 win ? `win-cell ${settled ? "win-settled" : ""}` : visible && dim ? "dim-cell" : ""
               }`}
               title={sym(s).label}
@@ -173,8 +173,9 @@ export function Reels({ grid, spinId, win }: { grid: Grid; spinId: number; win: 
 
   return (
     <div className="reels-frame">
-      <div className="relative rounded-[1.4rem] bg-[#0b0914] p-2 sm:p-3">
-        <div className="grid grid-cols-5 gap-1 [--cell:calc((100vw-4.5rem)/5)] min-[420px]:gap-1.5 min-[420px]:[--cell:4.5rem] sm:gap-2 sm:[--cell:6rem]">
+      <div className="relative rounded-[1.4rem] bg-[#0b0914] p-1.5 sm:p-3">
+        {/* На мобільному клітинки займають усю ширину й трохи витягнуті вгору; на десктопі — квадрати 6rem */}
+        <div className="grid grid-cols-5 gap-1 [--cell-h:clamp(var(--cell),calc((100dvh-21rem)/3),calc(var(--cell)*1.75))] [--cell:min(calc((100vw-3rem)/5),6rem)] sm:gap-2 sm:[--cell-h:6rem] sm:[--cell:6rem]">
           {Array.from({ length: REELS }, (_, reel) => (
             <Reel
               key={reel}
@@ -192,7 +193,7 @@ export function Reels({ grid, spinId, win }: { grid: Grid; spinId: number; win: 
         {activeLine && (
           <svg
             key={`${spinId}-${active}`}
-            className="pointer-events-none absolute left-2 top-2 h-[calc(100%-1rem)] w-[calc(100%-1rem)] sm:left-3 sm:top-3 sm:h-[calc(100%-1.5rem)] sm:w-[calc(100%-1.5rem)]"
+            className="pointer-events-none absolute left-1.5 top-1.5 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)] sm:left-3 sm:top-3 sm:h-[calc(100%-1.5rem)] sm:w-[calc(100%-1.5rem)]"
             viewBox={`0 0 ${REELS * 100} ${ROWS * 100}`}
             preserveAspectRatio="none"
           >
