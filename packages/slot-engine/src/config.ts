@@ -91,3 +91,6 @@ export const CAR_SLOT: SlotConfig = {
     freeSpinMultiplier: 2,
   },
 };
+
+/** Дозволені ставки (фішки); кожна ділиться на 20 ліній. */
+export const BET_OPTIONS = [20, 40, 100, 200, 500, 1000] as const;

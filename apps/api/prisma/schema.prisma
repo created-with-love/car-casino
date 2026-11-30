@@ -10,30 +10,71 @@ datasource db {
 
 /// Тільки віртуальні фішки — реальних грошей у системі немає.
 model User {
-  id        String        @id @default(uuid())
-  username  String        @unique
-  createdAt DateTime      @default(now())
-  ledger    LedgerEntry[]
-  bets      Bet[]
+  id               String        @id @default(uuid())
+  username         String        @unique
+  passwordHash     String
+  /// Кеш суми ledger; змінюється тільки в транзакції разом із LedgerEntry. CHECK (balance >= 0).
+  balance          BigInt        @default(0)
+  /// Залишок free spins «Нітро» і ставка, з якою їх виграно.
+  freeSpins        Int           @default(0)
+  freeSpinBet      BigInt        @default(0)
+  lastDailyBonusAt DateTime?
+  createdAt        DateTime      @default(now())
+  sessions         Session[]
+  seedPairs        SeedPair[]
+  ledger           LedgerEntry[]
+  bets             Bet[]
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  /// sha256 від токена з cookie; сам токен у БД не зберігається.
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Provably fair: serverSeed прихований, поки пара активна; після ротації — розкривається.
+model SeedPair {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serverSeed     String
+  serverSeedHash String
+  clientSeed     String
+  /// Наступний nonce (кількість уже зіграних обертів на цій парі).
+  nonce          Int       @default(0)
+  active         Boolean   @default(true)
+  revealedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  bets           Bet[]
+
+  @@index([userId, active])
 }
 
 enum LedgerType {
+  SIGNUP_BONUS
+  DAILY_BONUS
   BET
   WIN
-  BONUS
 }
 
-/// Append-only журнал руху фішок. Баланс = SUM(amount) по користувачу.
+/// Append-only журнал руху фішок. Інваріант: SUM(amount) по користувачу = User.balance.
 model LedgerEntry {
-  id        String     @id @default(uuid())
-  userId    String
-  user      User       @relation(fields: [userId], references: [id])
-  /// Від'ємне для ставки, додатне для виграшу/бонусу (мінімальні одиниці фішок).
-  amount    BigInt
-  type      LedgerType
-  betId     String?
-  bet       Bet?       @relation(fields: [betId], references: [id])
-  createdAt DateTime   @default(now())
+  id           String     @id @default(uuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Від'ємне для ставки, додатне для виграшу/бонусу.
+  amount       BigInt
+  balanceAfter BigInt
+  type         LedgerType
+  betId        String?
+  bet          Bet?       @relation(fields: [betId], references: [id])
+  createdAt    DateTime   @default(now())
 
   @@index([userId, createdAt])
 }
@@ -41,18 +82,20 @@ model LedgerEntry {
 model Bet {
   id             String        @id @default(uuid())
   userId         String
-  user           User          @relation(fields: [userId], references: [id])
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   game           String
   amount         BigInt
+  freeSpin       Boolean       @default(false)
   payout         BigInt
-  serverSeedHash String
-  clientSeed     String
+  seedPairId     String
+  seedPair       SeedPair      @relation(fields: [seedPairId], references: [id])
   nonce          Int
   /// Повний SpinResult (grid, lineWins, scatter…) для історії та перевірки.
   result         Json
-  idempotencyKey String        @unique
+  idempotencyKey String
   createdAt      DateTime      @default(now())
   ledger         LedgerEntry[]
 
+  @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
 }

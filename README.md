@@ -7,8 +7,8 @@
 ## Структура
 
 ```
-apps/web               Next.js 15 (App Router, Tailwind): лобі
-apps/api               NestJS 11 + Prisma 7: /health, /slots/car/info; схема User / LedgerEntry / Bet
+apps/web               Next.js 15 (App Router, Tailwind): лобі, вхід, гра з анімацією барабанів
+apps/api               NestJS 11 + Prisma 7: auth, гаманець (ledger), provably fair, оберти
 packages/slot-engine   чистий TS-рушій слота: конфіг, RNG, оцінка ліній, симулятор RTP
 ```
 
@@ -22,11 +22,41 @@ pnpm --filter api db:migrate
 pnpm dev                      # web: http://localhost:3000, api: http://localhost:3001
 ```
 
+Відкрий http://localhost:3000, зареєструйся (отримаєш 10 000 фішок) і грай. Пробіл запускає оберт.
+
+## API
+
+Браузер звертається до `/api/*` на домені Next, а rewrite проксує запити на Nest. Тому cookie сесії first-party і CORS не потрібен.
+
+| Метод | Шлях | Опис |
+|---|---|---|
+| POST | `/auth/register`, `/auth/login`, `/auth/logout` | сесія в httpOnly-cookie `sid`; у БД зберігається лише sha256 токена; пароль хешується через scrypt |
+| GET | `/auth/me` | користувач і гаманець |
+| GET | `/wallet`, `/wallet/ledger` | баланс, free spins, журнал операцій |
+| POST | `/wallet/daily-bonus` | +1 000 фішок раз на 24 години |
+| GET | `/fairness` | hash поточного server seed, client seed, nonce |
+| POST | `/fairness/rotate` | розкриває server seed, створює нову пару (можна задати свій client seed) |
+| GET | `/slots/car/info` | paytable, лінії, варіанти ставок |
+| POST | `/slots/car/spin` | `{ bet, idempotencyKey }` |
+| GET | `/slots/car/history` | останні оберти; server seed показується лише для розкритих пар |
+
+### Як влаштований оберт
+
+Усе відбувається в одній транзакції:
+
+1. `SELECT … FOR UPDATE` на рядок користувача, тож паралельні оберти одного гравця виконуються по черзі.
+2. Перевірка `idempotencyKey`: повторний запит повертає вже зіграний оберт і не списує ставку вдруге.
+3. Береться активна seed-пара і `nonce`, рушій рахує результат, `nonce` збільшується.
+4. У ledger пишуться записи `BET` (−ставка) і `WIN` (+виграш), разом з ними оновлюється кеш `User.balance`.
+5. Free spins зберігаються на сервері: поки вони є, оберт безкоштовний і йде зі ставкою, з якою їх виграно.
+
+Інваріанти захищені і в БД: `CHECK (balance >= 0)`, одна активна seed-пара на користувача (partial unique index), `UNIQUE (userId, idempotencyKey)`.
+
 ## Тести
 
 ```bash
 pnpm --filter @car-casino/slot-engine test   # рушій: лінії, Wild/Scatter, RNG, RTP
-pnpm --filter api test:e2e                   # API + БД (потрібен запущений Postgres)
+pnpm --filter api test:e2e                   # API + БД: auth, ledger, idempotency, гонки, free spins, provably fair
 pnpm simulate 4000000                        # симуляція RTP
 ```
 
@@ -64,6 +94,6 @@ pnpm simulate 4000000                        # симуляція RTP
 
 ## Далі
 
-- Auth, гаманець через ledger (`SELECT … FOR UPDATE`), `POST /slots/car/spin` з idempotency key.
-- UI барабанів з анімацією, історія ставок, лідерборд.
+- Лідерборд, rate limiting на auth і spin.
 - Dice, Crash (WebSocket).
+- Docker-образи й деплой.
