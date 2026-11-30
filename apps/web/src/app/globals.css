@@ -394,3 +394,131 @@ button:disabled {
     display: none;
   }
 }
+
+/* ---------- Новорічна тема ---------- */
+
+@keyframes snow-fall {
+  from { transform: translateY(-10vh) rotate(0deg); }
+  to { transform: translateY(110vh) rotate(240deg); }
+}
+@keyframes snow-sway {
+  0%, 100% { translate: 0 0; }
+  50% { translate: var(--sway, 20px) 0; }
+}
+.snowflake {
+  animation-name: snow-fall, snow-sway;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+}
+@keyframes sleigh {
+  0% { transform: translateX(110vw) translateY(0); }
+  25% { transform: translateX(75vw) translateY(-14px); }
+  50% { transform: translateX(40vw) translateY(6px); }
+  75% { transform: translateX(5vw) translateY(-10px); }
+  100% { transform: translateX(-45vw) translateY(0); }
+}
+.sleigh {
+  animation: sleigh 26s linear infinite;
+  animation-delay: -6s;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+@keyframes bulb {
+  0%, 100% { opacity: 1; box-shadow: 0 0 10px 3px currentColor; }
+  50% { opacity: 0.35; box-shadow: 0 0 2px 0 currentColor; }
+}
+.bulb {
+  animation: bulb 1.8s ease-in-out infinite;
+}
+@keyframes aurora {
+  0%, 100% { transform: translateX(-4%) skewY(-4deg) scaleY(1); }
+  50% { transform: translateX(4%) skewY(3deg) scaleY(1.15); }
+}
+.aurora {
+  background:
+    radial-gradient(40% 60% at 30% 50%, rgba(53, 194, 107, 0.55), transparent 70%),
+    radial-gradient(35% 55% at 60% 40%, rgba(77, 195, 255, 0.45), transparent 70%),
+    radial-gradient(30% 50% at 80% 60%, rgba(180, 107, 255, 0.35), transparent 70%);
+  filter: blur(30px);
+  animation: aurora 14s ease-in-out infinite;
+}
+
+/* Кольори теми */
+[data-theme="xmas"] {
+  --background: #040818;
+  --neon-amber: #ffd34d;
+  --neon-pink: #ff3b4e;
+  --neon-cyan: #9fdcff;
+}
+[data-theme="xmas"] .text-gradient {
+  background-image: linear-gradient(92deg, #ffffff 0%, #cfeeff 30%, #ffd34d 60%, #ff3b4e 100%);
+}
+[data-theme="xmas"] .btn-primary {
+  background: linear-gradient(180deg, #ff6b6b 0%, #e3263b 55%, #a50f25 100%);
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  box-shadow:
+    0 10px 30px -8px rgba(227, 38, 59, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+[data-theme="xmas"] .reels-frame {
+  background: conic-gradient(from var(--angle, 0deg), #ff3b4e, #ffffff, #35c26b, #ffd34d, #ff3b4e, #ffffff, #35c26b, #ff3b4e);
+  box-shadow:
+    0 0 40px -6px rgba(255, 59, 78, 0.45),
+    0 0 80px -20px rgba(159, 220, 255, 0.5);
+}
+[data-theme="xmas"] .glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+    rgba(8, 16, 40, 0.82);
+}
+@media (hover: hover) {
+  [data-theme="xmas"] .card-hover:hover {
+    border-color: rgba(159, 220, 255, 0.5);
+    box-shadow:
+      0 18px 50px -14px rgba(159, 220, 255, 0.35),
+      0 0 0 1px rgba(255, 211, 77, 0.2);
+  }
+}
+/* Виграшна клітинка в святкових кольорах: золото + біле сяйво */
+[data-theme="xmas"] .win-cell {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 211, 77, 0.5) 0%, rgba(200, 120, 20, 0.25) 45%, rgba(40, 20, 8, 0.6) 100%);
+  box-shadow:
+    0 0 24px 2px rgba(255, 211, 77, 0.55),
+    inset 0 0 18px rgba(255, 244, 200, 0.4);
+}
+[data-theme="xmas"] .win-cell::before {
+  background: conic-gradient(from var(--angle), #ffd34d, #ffffff 12%, #ff3b4e 25%, transparent 38%, #35c26b 55%, #ffd34d 70%, #ffffff 82%, #ffd34d);
+}
+[data-theme="xmas"] .sym-win {
+  filter: drop-shadow(0 0 8px rgba(255, 211, 77, 0.95)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
+}
+[data-theme="xmas"] .win-line {
+  stroke: #ffd34d;
+  filter: drop-shadow(0 0 4px #ffd34d) drop-shadow(0 0 10px rgba(255, 211, 77, 0.8));
+}
+[data-theme="xmas"] .float-win {
+  color: #ffe58a;
+  text-shadow:
+    0 0 18px rgba(255, 211, 77, 0.9),
+    0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .sleigh {
+    display: none;
+  }
+}
+
+[data-theme="xmas"] .bonus-banner {
+  border-color: rgba(159, 220, 255, 0.5);
+  background: linear-gradient(90deg, rgba(77, 195, 255, 0.22), rgba(255, 255, 255, 0.12), rgba(77, 195, 255, 0.22));
+  color: #e8f7ff;
+}

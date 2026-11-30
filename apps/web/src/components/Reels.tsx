@@ -2,9 +2,9 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import {
   CAR_SLOT,
-  SYMBOL_INFO,
   type Grid,
   type LineSymbol,
   type SlotSymbol,
@@ -39,8 +39,7 @@ function Reel({
   isWin: (row: number) => boolean;
   dim: boolean;
 }) {
-  const { lang } = useI18n();
-  const label = (s: SlotSymbol) => (lang === "uk" ? SYMBOL_INFO[s].label : SYMBOL_INFO[s].labelEn);
+  const { sym } = useTheme();
   // Стрічка зверху вниз: [нові 3] + [символи з реальної стрічки барабана] + [попередні 3].
   const [strip, setStrip] = useState<SlotSymbol[]>(symbols);
   const prev = useRef<SlotSymbol[]>(symbols);
@@ -101,10 +100,10 @@ function Reel({
               className={`reel-cell relative m-1 flex h-[calc(var(--cell)-0.5rem)] items-center justify-center rounded-xl ${
                 win ? "win-cell" : visible && dim ? "dim-cell" : ""
               }`}
-              title={label(s)}
+              title={sym(s).label}
             >
               <span className={`sym text-[calc(var(--cell)*0.55)] leading-none ${win ? "sym-win" : ""}`}>
-                {SYMBOL_INFO[s].emoji}
+                {sym(s).emoji}
               </span>
             </div>
           );
@@ -124,6 +123,7 @@ function Reel({
  */
 export function Reels({ grid, spinId, win }: { grid: Grid; spinId: number; win: ReelsWin | null }) {
   const { tr, loc } = useI18n();
+  const { sym } = useTheme();
   const lines = useMemo(() => win?.lines ?? [], [win]);
   // -1 = показати все одразу; 0..n-1 = активна лінія
   const [active, setActive] = useState(-1);
@@ -196,7 +196,7 @@ export function Reels({ grid, spinId, win }: { grid: Grid; spinId: number; win: 
             key={`cap-${spinId}-${active}`}
             className="tier-banner absolute bottom-3 left-1/2 z-[5] -translate-x-1/2 whitespace-nowrap rounded-full border border-emerald-400/50 bg-black/75 px-3 py-1 text-xs font-semibold text-emerald-200 shadow-[0_0_18px_rgba(34,229,139,0.4)] backdrop-blur sm:text-sm"
           >
-            {tr("Лінія", "Line")} {activeLine.line + 1} · {SYMBOL_INFO[activeLine.symbol].emoji}×{activeLine.count} · +
+            {tr("Лінія", "Line")} {activeLine.line + 1} · {sym(activeLine.symbol).emoji}×{activeLine.count} · +
             {activeLine.win.toLocaleString(loc)}
           </div>
         )}

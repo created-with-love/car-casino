@@ -4,6 +4,9 @@
  * вимикаються при prefers-reduced-motion. Чисто декоративний (aria-hidden).
  */
 
+import type { Theme } from "@/lib/theme-shared";
+import { WinterBackground } from "./WinterBackground";
+
 type CarKind = "sport" | "suv";
 
 function CarSilhouette({ kind, color }: { kind: CarKind; color: string }) {
@@ -60,7 +63,7 @@ const SPEED_LINES = [
   { top: "90%", w: 200, d: 2.4, delay: 0.9, c: "#ff3d81" },
 ];
 
-export function Background() {
+function CarBackground() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       {/* небо */}
@@ -140,4 +143,8 @@ export function Background() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(7,6,13,0.35)_0%,rgba(7,6,13,0.75)_70%,rgba(7,6,13,0.9)_100%)]" />
     </div>
   );
+}
+
+export function Background({ theme }: { theme: Theme }) {
+  return theme === "xmas" ? <WinterBackground /> : <CarBackground />;
 }

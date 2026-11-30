@@ -9,6 +9,7 @@ import { Reels, TOTAL_SPIN_MS, type ReelsWin } from "@/components/Reels";
 import { WinFx } from "@/components/WinFx";
 import { api, ApiError, type HistoryItem, type SpinResponse } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { formatChips, useSession } from "@/lib/session";
 
 // Детермінована стартова сітка (однакова на сервері й клієнті — без hydration mismatch).
@@ -37,7 +38,9 @@ async function postSpin(bet: number, idempotencyKey: string): Promise<SpinRespon
 
 export default function CarSlotPage() {
   const { me, loading, setWallet, refresh } = useSession();
-  const { tr, loc } = useI18n();
+  const { tr, loc, lang } = useI18n();
+  const { cfg } = useTheme();
+  const bonusName = lang === "uk" ? cfg.bonusName.uk : cfg.bonusName.en;
   const [bet, setBet] = useState<number>(BET_OPTIONS[2]);
   const [grid, setGrid] = useState<Grid>(INITIAL_GRID);
   const [spinId, setSpinId] = useState(0);
@@ -115,8 +118,8 @@ export default function CarSlotPage() {
   if (!loading && !me) {
     return (
       <main className="mx-auto flex max-w-md flex-col items-center gap-5 px-4 py-24 text-center">
-        <span className="float-y text-7xl">🏎️</span>
-        <h1 className="font-display text-3xl">Nitro Reels</h1>
+        <span className="float-y text-7xl">{cfg.gameEmoji}</span>
+        <h1 className="font-display text-3xl">{cfg.gameName}</h1>
         <p className="text-neutral-300">
           {tr("Щоб грати, потрібен акаунт. Після реєстрації отримаєш ", "You need an account to play. Sign up and get ")}
           <b className="text-amber-300">{tr("10 000 фішок", "10,000 chips")}</b>.
@@ -132,16 +135,16 @@ export default function CarSlotPage() {
     <main className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 sm:gap-6 sm:py-8">
       <div className="flex items-end justify-between gap-3">
         <h1 className="font-display text-2xl sm:text-4xl">
-          🏎️ <span className="text-gradient">Nitro Reels</span>
+          {cfg.gameEmoji} <span className="text-gradient">{cfg.gameName}</span>
         </h1>
         <span className="hidden text-xs text-neutral-400 sm:inline">5×3 · {tr("20 ліній", "20 lines")} · RTP ≈ 96%</span>
       </div>
 
       {freeSpins > 0 && (
-        <div className="glow-pulse flex items-center gap-2 rounded-2xl border border-orange-400/50 bg-gradient-to-r from-orange-600/30 via-red-600/20 to-orange-600/30 px-4 py-2.5 text-sm text-orange-100">
-          <span className="text-xl">🔥</span>
+        <div className="bonus-banner glow-pulse flex items-center gap-2 rounded-2xl border border-orange-400/50 bg-gradient-to-r from-orange-600/30 via-red-600/20 to-orange-600/30 px-4 py-2.5 text-sm text-orange-100">
+          <span className="text-xl">{cfg.id === "xmas" ? "❄️" : "🔥"}</span>
           <span>
-            {tr("Нітро! Залишилось", "Nitro! Free spins left:")} <b className="font-display text-lg text-white">{freeSpins}</b>{" "}
+            {tr(`${bonusName}! Залишилось`, `${bonusName}! Free spins left:`)} <b className="font-display text-lg text-white">{freeSpins}</b>{" "}
             {tr(
               `фріспінів · ставка ${formatChips(me!.wallet.freeSpinBet, loc)} · виграші ×${CAR_SLOT.scatter.freeSpinMultiplier}`,
               `· bet ${formatChips(me!.wallet.freeSpinBet, loc)} · wins ×${CAR_SLOT.scatter.freeSpinMultiplier}`,

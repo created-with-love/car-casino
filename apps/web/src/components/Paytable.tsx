@@ -1,12 +1,17 @@
 "use client";
 
-import { CAR_SLOT, SYMBOL_INFO, type LineSymbol } from "@car-casino/slot-engine/browser";
+import { CAR_SLOT, type LineSymbol } from "@car-casino/slot-engine/browser";
 import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 
 const ORDER: LineSymbol[] = ["WILD", "SPORTSCAR", "SUV", "HATCHBACK", "FUEL", "WHEEL", "WRENCH"];
 
 export function Paytable() {
   const { tr, lang } = useI18n();
+  const { sym, cfg } = useTheme();
+  const W = sym("WILD").emoji;
+  const S = sym("SCATTER").emoji;
+  const bonus = lang === "uk" ? cfg.bonusName.uk : cfg.bonusName.en;
   const { scatter } = CAR_SLOT;
   const pays = Object.entries(scatter.pays)
     .map(([n, x]) => `${n}→×${x}`)
@@ -26,8 +31,8 @@ export function Paytable() {
           {ORDER.map((s) => (
             <tr key={s} className="border-t border-white/5 transition-colors hover:bg-white/5">
               <td className="py-1.5 font-sans">
-                <span className="mr-2 text-lg">{SYMBOL_INFO[s].emoji}</span>
-                {lang === "uk" ? SYMBOL_INFO[s].label : SYMBOL_INFO[s].labelEn}
+                <span className="mr-2 text-lg">{sym(s).emoji}</span>
+                {sym(s).label}
               </td>
               {([3, 4, 5] as const).map((n) => (
                 <td key={n} className={`py-1.5 text-right ${n === 5 ? "font-bold text-amber-300" : ""}`}>
@@ -40,8 +45,8 @@ export function Paytable() {
       </table>
       <p className="text-xs leading-relaxed text-neutral-400">
         {tr(
-          `Виплати — множники ставки на лінію (ставка / ${CAR_SLOT.paylines.length}). 🏁 Wild замінює все, крім 🏆. Кубки платять будь-де: ${pays} від ставки. Від ${scatter.freeSpinsMinCount} кубків — ${scatter.freeSpinsAwarded} фріспінів «Нітро», де всі виграші ×${scatter.freeSpinMultiplier}.`,
-          `Pays are multipliers of the line bet (bet / ${CAR_SLOT.paylines.length}). 🏁 Wild substitutes for everything except 🏆. Trophies pay anywhere: ${pays} of the bet. ${scatter.freeSpinsMinCount}+ trophies give ${scatter.freeSpinsAwarded} Nitro free spins where every win is ×${scatter.freeSpinMultiplier}.`,
+          `Виплати — множники ставки на лінію (ставка / ${CAR_SLOT.paylines.length}). ${W} Wild замінює все, крім ${S}. ${S} (Scatter) платить будь-де: ${pays} від ставки. Від ${scatter.freeSpinsMinCount} ${S} — ${scatter.freeSpinsAwarded} фріспінів «${bonus}», де всі виграші ×${scatter.freeSpinMultiplier}.`,
+          `Pays are multipliers of the line bet (bet / ${CAR_SLOT.paylines.length}). ${W} Wild substitutes for everything except ${S}. ${S} (Scatter) pays anywhere: ${pays} of the bet. ${scatter.freeSpinsMinCount}+ ${S} give ${scatter.freeSpinsAwarded} ${bonus} free spins where every win is ×${scatter.freeSpinMultiplier}.`,
         )}
       </p>
     </div>

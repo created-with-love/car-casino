@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
+import type { ThemeConfig } from "@/lib/theme-shared";
 
 export type WinTier = "none" | "small" | "win" | "big" | "mega";
 
@@ -25,13 +27,19 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let instance: import("canvas-confetti").CreateTypes | null = null;
+let shapeFromText: typeof import("canvas-confetti").shapeFromText;
+async function confettiModule() {
+  const mod = (await import("canvas-confetti")).default;
+  shapeFromText = mod.shapeFromText;
+  return mod;
+}
 /**
  * Власний canvas і без Web Worker: воркер canvas-confetti створюється з blob:-URL,
  * а наш CSP це (правильно) забороняє.
  */
 async function getConfetti() {
   if (instance) return instance;
-  const { create } = (await import("canvas-confetti")).default;
+  const { create } = await confettiModule();
   const canvas = document.createElement("canvas");
   Object.assign(canvas.style, { position: "fixed", inset: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "60" });
   document.body.appendChild(canvas);
@@ -40,13 +48,16 @@ async function getConfetti() {
 }
 
 /** Конфеті з силою за рівнем; бібліотека вантажиться лише коли потрібна. */
-async function fireConfetti(tier: WinTier, nitro: boolean) {
+async function fireConfetti(tier: WinTier, nitro: boolean, cfg: ThemeConfig) {
   if (prefersReducedMotion()) return;
   const confetti = await getConfetti();
-  const colors = nitro
-    ? ["#ff3d00", "#ff9100", "#ffd600", "#ffffff"]
-    : ["#22e58b", "#ffb020", "#ff3d81", "#2de2e6", "#ffffff"];
-  const base = { colors };
+  if (!shapeFromText) await confettiModule();
+  const colors = nitro ? cfg.bonusConfetti : cfg.confetti;
+  // Тематичні фігури (сніжинки тощо) разом зі звичайними конфеті
+  const shapes = cfg.confettiShapes
+    ? [...cfg.confettiShapes.map((text) => shapeFromText({ text, scalar: 2 })), "circle" as const, "square" as const]
+    : undefined;
+  const base = { colors, ...(shapes && { shapes, scalar: 1.6 }) };
 
   if (tier === "win" || (nitro && tier !== "big" && tier !== "mega")) {
     confetti({ ...base, particleCount: 70, spread: 70, startVelocity: 38, origin: { y: 0.55 } });
@@ -115,7 +126,8 @@ export function WinFx({
   freeSpinsAwarded: number;
   onShake: () => void;
 }) {
-  const { tr, loc } = useI18n();
+  const { tr, loc, lang } = useI18n();
+  const { cfg } = useTheme();
   const tier = winTier(payout, bet);
   const nitro = freeSpinsAwarded > 0;
   const [bannerVisible, setBannerVisible] = useState(true);
@@ -125,11 +137,11 @@ export function WinFx({
     if (fired.current === id) return;
     fired.current = id;
     setBannerVisible(true);
-    if (tier === "win" || tier === "big" || tier === "mega" || nitro) void fireConfetti(tier, nitro);
+    if (tier === "win" || tier === "big" || tier === "mega" || nitro) void fireConfetti(tier, nitro, cfg);
     if (tier === "big" || tier === "mega" || nitro) onShake();
     const t = setTimeout(() => setBannerVisible(false), tier === "mega" ? 3200 : tier === "big" || nitro ? 2400 : 1600);
     return () => clearTimeout(t);
-  }, [id, tier, nitro, onShake]);
+  }, [id, tier, nitro, onShake, cfg]);
 
   if (tier === "none" && !nitro) return null;
   const banner = tier === "win" || tier === "big" || tier === "mega" ? TIER_TEXT[tier] : null;
@@ -151,7 +163,7 @@ export function WinFx({
           <div className="tier-banner flex max-w-[90%] flex-col items-center gap-0.5 rounded-2xl bg-black/60 px-4 py-2 text-center backdrop-blur-sm sm:gap-1 sm:rounded-3xl sm:px-6 sm:py-4">
             {nitro && (
               <span className="font-display bg-gradient-to-r from-yellow-300 via-orange-400 to-red-500 bg-clip-text text-3xl text-transparent sm:text-5xl">
-                🔥 {tr("НІТРО!", "NITRO!")} 🔥
+                {cfg.id === "xmas" ? "❄️" : "🔥"} {lang === "uk" ? cfg.bonusShout.uk : cfg.bonusShout.en} {cfg.id === "xmas" ? "❄️" : "🔥"}
               </span>
             )}
             {nitro && (

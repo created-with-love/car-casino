@@ -43,7 +43,16 @@ export function useI18n() {
 export function LangSwitch() {
   const { lang, setLang } = useI18n();
   return (
-    <div role="radiogroup" aria-label="Language" className="flex shrink-0 rounded-lg border border-white/15 bg-white/5 p-0.5 text-[11px] font-bold">
+    <>
+    {/* мобільний: одна кнопка, що перемикає мову */}
+    <button
+      onClick={() => setLang(lang === "en" ? "uk" : "en")}
+      aria-label={lang === "en" ? "Українською" : "In English"}
+      className="btn-ghost grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[11px] font-bold sm:hidden"
+    >
+      {lang === "en" ? "EN" : "UA"}
+    </button>
+    <div role="radiogroup" aria-label="Language" className="hidden shrink-0 rounded-lg border border-white/15 bg-white/5 p-0.5 text-[11px] font-bold sm:flex">
       {(["en", "uk"] as const).map((l) => (
         <button
           key={l}
@@ -56,5 +65,6 @@ export function LangSwitch() {
         </button>
       ))}
     </div>
+    </>
   );
 }

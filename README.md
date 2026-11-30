@@ -52,6 +52,7 @@ The symbols are generic car parts and car types. No real brands are used.
   - inside it: the committed server-seed hash, the client seed and the next nonce;
   - "Rotate seed" reveals the old server seed, and the browser checks its SHA-256 against the hash it was shown before playing.
 - **Bet history** with nonces, and a **paytable** rendered from the same config the engine uses.
+- **Themes (skins):** 🏎️ *Cars* (Nitro Reels) and 🎄 *Holidays* (Jingle Reels). A theme swaps the symbols (🎅 🦌 ⛄ 🧦 🔔 🍬, ❄️ Wild, 🎄 Scatter), names ("Snowfall" free spins), colors, background (a winter night with aurora, a garland, Santa's sleigh and falling snow) and win effects (snowflake confetti). The math is identical across themes: the server never sees the theme, so every spin stays verifiable. A new theme is one config object in [`theme-shared.ts`](./apps/web/src/lib/theme-shared.ts).
 - **English and Ukrainian:** the whole UI and the API's messages; an EN/UA switch in the header (remembered in a cookie, English by default).
 - **Night-race look:** a neon synthwave road, a city skyline and car silhouettes driving by, all in CSS/SVG. Mobile-first layout, audited at 320–1280 px in both languages.
 
@@ -63,6 +64,10 @@ The symbols are generic car parts and car types. No real brands are used.
 |---|---|
 | <img src="docs/screenshots/lobby.png" alt="Lobby" width="100%"> | <img src="docs/screenshots/mobile-game.png" alt="Mobile game screen with a winning line" width="260"> |
 | <img src="docs/screenshots/lobby-uk.png" alt="Lobby in Ukrainian" width="100%"> | <img src="docs/screenshots/mobile-lobby.png" alt="Mobile lobby" width="260"> |
+
+| Holiday theme: lobby | Holiday theme: game |
+|---|---|
+| <img src="docs/screenshots/xmas-lobby.png" alt="Holiday theme lobby with snow, garland and Santa's sleigh" width="100%"> | <img src="docs/screenshots/xmas-game.png" alt="Jingle Reels: a winning line in the holiday theme" width="100%"> |
 
 ## Architecture
 

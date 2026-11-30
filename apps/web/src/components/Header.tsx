@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type Wallet } from "@/lib/api";
 import { LangSwitch, useI18n } from "@/lib/i18n";
+import { ThemeSwitch, useTheme } from "@/lib/theme";
 import { formatChips, useSession } from "@/lib/session";
 import { useToast } from "@/lib/toast";
 
@@ -33,6 +34,7 @@ export function Header() {
   const { me, loading, logout, setWallet } = useSession();
   const toast = useToast();
   const { tr, loc } = useI18n();
+  const { cfg } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   const [claiming, setClaiming] = useState(false);
 
@@ -69,16 +71,15 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07060d]/70 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
         <Link href="/" className="group flex shrink-0 items-center gap-2">
-          <span className="text-xl transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110">🏁</span>
-          <span className="font-display text-gradient text-lg">
-            Car<span className="hidden min-[380px]:inline"> Casino</span>
-          </span>
+          <span className="text-xl transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110">{cfg.logo}</span>
+          <span className="font-display text-gradient hidden text-lg min-[400px]:inline">Car Casino</span>
         </Link>
         <span className="hidden rounded-full border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-300 md:inline">
           {tr("demo · віртуальні фішки", "demo · virtual chips")}
         </span>
 
         <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <ThemeSwitch />
           <LangSwitch />
           {loading ? (
             <span className="h-8 w-24 animate-pulse rounded-xl bg-white/10" />
