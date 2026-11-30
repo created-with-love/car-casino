@@ -4,7 +4,7 @@
 
 **A for-fun online casino with virtual chips only. The first game is Nitro Reels, a car-themed 5×3 slot whose every spin is provably fair and whose chips live in a race-safe ledger.**
 
-[Architecture (UA)](./ARCHITECTURE.md)
+[**Live demo →**](https://car-casino.vercel.app) &nbsp;·&nbsp; [Architecture (UA)](./ARCHITECTURE.md)
 
 [![CI](https://github.com/created-with-love/car-casino/actions/workflows/ci.yml/badge.svg)](https://github.com/created-with-love/car-casino/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs)
@@ -217,7 +217,6 @@ apps/web/
 - [ ] Leaderboard (biggest win, most spins)
 - [ ] Dice: a provably fair over/under game
 - [ ] Crash: a shared real-time round over WebSockets
-- [ ] Deployment (Vercel + Render + Neon) and a live demo
 
 ## License
 
