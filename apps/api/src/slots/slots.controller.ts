@@ -9,6 +9,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { BET_OPTIONS, CAR_SLOT, SYMBOL_INFO } from '@car-casino/slot-engine';
 import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { SessionUser } from '../auth/auth.service';
@@ -34,6 +35,7 @@ export class SlotsController {
   }
 
   @Post('spin')
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
   @HttpCode(200)
   @UseGuards(AuthGuard)
   spin(@CurrentUser() user: SessionUser, @Body() dto: SpinDto) {

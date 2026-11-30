@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Types · lint · unit tests · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile # also builds packages/slot-engine
+      - name: Slot engine tests (incl. RTP check)
+        run: pnpm --filter @car-casino/slot-engine test
+      - name: Type-check API
+        run: pnpm --filter api exec tsc --noEmit -p tsconfig.json
+      - name: API unit tests
+        run: pnpm --filter api test
+      - name: Lint web
+        run: pnpm --filter web lint
+      - name: Build web
+        run: pnpm --filter web build
+
+  e2e:
+    name: API e2e (PostgreSQL)
+    runs-on: ubuntu-latest
+    needs: checks
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: casino
+          POSTGRES_PASSWORD: casino
+          POSTGRES_DB: car_casino
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U casino" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://casino:casino@localhost:5432/car_casino
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrate database
+        run: pnpm --filter api exec prisma migrate deploy
+      - name: Run e2e
+        run: pnpm --filter api test:e2e

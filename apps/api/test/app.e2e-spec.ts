@@ -7,6 +7,13 @@ import { hashServerSeed, spin } from '@car-casino/slot-engine';
 import { AppModule } from '../src/app.module';
 import { setupApp } from '../src/setup-app';
 import { PrismaService } from '../src/prisma/prisma.module';
+import { AuthService } from '../src/auth/auth.service';
+
+// Тести реєструють десятки гравців з одного IP; rate limit перевіряється окремо нижче.
+process.env.THROTTLE_DISABLED = '1';
+process.env.GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com';
+delete process.env.TURNSTILE_SITE_KEY;
+delete process.env.TURNSTILE_SECRET_KEY;
 
 describe('Car Casino API (e2e)', () => {
   let app: INestApplication<App>;
@@ -77,6 +84,75 @@ describe('Car Casino API (e2e)', () => {
         .post('/auth/register')
         .send({ username: 'abcd', password: 'password123', balance: 1e9 })
         .expect(400);
+    });
+  });
+
+  describe('google', () => {
+    /** Підміняємо лише перевірку підпису Google; решта потоку — справжня. */
+    function stubGoogle(payload: Record<string, unknown> | Error) {
+      const client = (app.get(AuthService) as unknown as { googleClient: { verifyIdToken: unknown } }).googleClient;
+      client.verifyIdToken = jest.fn(async ({ audience }: { audience: string }) => {
+        expect(audience).toBe(process.env.GOOGLE_CLIENT_ID);
+        if (payload instanceof Error) throw payload;
+        return { getPayload: () => payload };
+      });
+    }
+    const credential = 'x'.repeat(40);
+
+    it('/auth/config віддає client id', async () => {
+      const res = await request(app.getHttpServer()).get('/auth/config').expect(200);
+      expect(res.body).toEqual({ googleClientId: process.env.GOOGLE_CLIENT_ID, turnstileSiteKey: null });
+    });
+
+    it('перший вхід створює акаунт з бонусом, повторний — входить у той самий', async () => {
+      const sub = `g-${randomUUID()}`;
+      stubGoogle({ sub, email: 'Racer@Example.com', email_verified: true, given_name: 'Racer' });
+      const a = request.agent(app.getHttpServer());
+      await a.post('/auth/google').send({ credential }).expect(200);
+      const me = (await a.get('/auth/me').expect(200)).body;
+      expect(me.user.username).toMatch(/^Racer_\d{4}$/);
+      expect(me.wallet.balance).toBe(10_000);
+
+      const b = request.agent(app.getHttpServer());
+      await b.post('/auth/google').send({ credential }).expect(200);
+      expect((await b.get('/auth/me')).body.user.id).toBe(me.user.id);
+
+      const user = await prisma.user.findUniqueOrThrow({ where: { googleId: sub } });
+      expect(user.passwordHash).toBeNull();
+      expect(user.email).toBe('racer@example.com');
+
+      // Google-акаунт не має пароля — вхід за паролем дає зрозумілу підказку
+      const login = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ username: me.user.username, password: 'password123' })
+        .expect(401);
+      expect(login.body.message).toContain('Google');
+    });
+
+    it('невалідний токен або непідтверджений email → 401', async () => {
+      stubGoogle(new Error('bad signature'));
+      await request(app.getHttpServer()).post('/auth/google').send({ credential }).expect(401);
+      stubGoogle({ sub: 'g-unverified', email: 'a@b.c', email_verified: false });
+      await request(app.getHttpServer()).post('/auth/google').send({ credential }).expect(401);
+    });
+  });
+
+  describe('rate limiting', () => {
+    it('шоста реєстрація за хвилину з одного IP → 429', async () => {
+      process.env.THROTTLE_DISABLED = '0';
+      try {
+        const statuses: number[] = [];
+        for (let i = 0; i < 6; i++) {
+          const r = await request(app.getHttpServer())
+            .post('/auth/register')
+            .send({ username: `rl_${randomUUID().slice(0, 8)}`, password: 'password123' });
+          statuses.push(r.status);
+        }
+        expect(statuses.slice(0, 5)).toEqual([201, 201, 201, 201, 201]);
+        expect(statuses[5]).toBe(429);
+      } finally {
+        process.env.THROTTLE_DISABLED = '1';
+      }
     });
   });
 

@@ -6,10 +6,13 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "simulate": "pnpm --filter @car-casino/slot-engine simulate",
-    "postinstall": "pnpm --filter @car-casino/slot-engine build"
+    "postinstall": "pnpm --filter @car-casino/slot-engine build",
+    "e2e": "pnpm --filter api test:e2e"
   },
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.21.0",
+  "description": "Online casino pet project with virtual chips only: Next.js + NestJS + PostgreSQL, provably fair slot",
+  "license": "MIT"
 }
