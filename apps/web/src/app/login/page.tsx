@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { GoogleButton } from "@/components/auth/GoogleButton";
+import { GoogleButton, GoogleSlotPlaceholder } from "@/components/auth/GoogleButton";
 import { Turnstile } from "@/components/auth/Turnstile";
 import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -23,6 +23,7 @@ export default function LoginPage() {
   // Токени Turnstile одноразові: після кожної невдалої спроби перемальовуємо віджет.
   const [captchaKey, setCaptchaKey] = useState(0);
   const needCaptcha = !!config?.turnstileSiteKey;
+  const [googleDown, setGoogleDown] = useState(false);
 
   // Повернення з redirect-входу Google з помилкою
   useEffect(() => {
@@ -94,9 +95,16 @@ export default function LoginPage() {
           ))}
         </div>
 
-        {config?.googleClientId && (
+        {/* Поки конфіг вантажиться — тримаємо місце під кнопку Google, щоб форма не стрибала */}
+        {!googleDown && (config === null || config.googleClientId) && (
           <>
-            <GoogleButton clientId={config.googleClientId} onSuccess={done} onError={setError} />
+            {config?.googleClientId ? (
+              <GoogleButton clientId={config.googleClientId} onSuccess={done} onError={setError} onUnavailable={() => setGoogleDown(true)} />
+            ) : (
+              <div className="mx-auto h-[44px] w-full max-w-[400px]">
+                <GoogleSlotPlaceholder label={tr("Продовжити з Google", "Continue with Google")} />
+              </div>
+            )}
             <div className="flex items-center gap-3 text-xs text-neutral-500">
               <span className="h-px flex-1 bg-white/10" />
               {tr("або", "or")}
