@@ -161,9 +161,11 @@ button:disabled {
 
 .reel-cell {
   transition:
-    background-color 0.25s,
-    box-shadow 0.25s,
-    transform 0.25s;
+    background-color 0.6s ease,
+    box-shadow 0.6s ease,
+    transform 0.6s ease,
+    opacity 0.7s ease,
+    filter 0.7s ease;
 }
 /* Виграшна клітинка: неонова рамка, що обертається, сяйво зсередини і відблиск */
 .win-cell {
@@ -173,7 +175,10 @@ button:disabled {
   box-shadow:
     0 0 24px 2px rgba(34, 229, 139, 0.55),
     inset 0 0 18px rgba(170, 255, 210, 0.35);
-  animation: win-pop 1.1s ease-in-out infinite;
+  /* плавна поява, потім два м’які пульси — і все (без нескінченного циклу) */
+  animation:
+    win-in 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    win-pop 1.4s ease-in-out 0.75s 2;
   overflow: hidden;
 }
 .win-cell::before {
@@ -189,7 +194,9 @@ button:disabled {
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: frame-spin 1.8s linear infinite;
+  animation:
+    win-ring-in 0.75s ease-out both,
+    frame-spin 2.4s linear infinite;
 }
 .win-cell::after {
   content: "";
@@ -197,17 +204,30 @@ button:disabled {
   inset: -40%;
   background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
   transform: translateX(-100%);
-  animation: glint 2.2s ease-in-out infinite;
+  animation: glint 2.2s ease-in-out 0.6s 2 both;
   pointer-events: none;
+}
+/* Фінал показу: клітинки лишаються підсвіченими, але вже нерухомо */
+.win-settled {
+  animation: none;
+}
+.win-settled::before {
+  animation: none;
+}
+.win-settled::after {
+  display: none;
 }
 .sym {
   display: inline-block;
   transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1), filter 0.3s;
 }
-.sym-win {
-  transform: scale(1.14);
+.sym-win,
+.sym-win-settled {
+  transform: scale(1.12);
   filter: drop-shadow(0 0 8px rgba(34, 229, 139, 0.95)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
-  animation: sym-bounce 1.1s ease-in-out infinite;
+}
+.sym-win {
+  animation: sym-bounce 1.4s ease-in-out 0.75s 2;
 }
 .dim-cell {
   opacity: 0.32;
@@ -220,8 +240,8 @@ button:disabled {
   stroke-dashoffset: 1;
   filter: drop-shadow(0 0 4px #22e58b) drop-shadow(0 0 10px rgba(34, 229, 139, 0.8));
   animation:
-    line-draw 0.55s ease-out forwards,
-    line-glow 1.2s ease-in-out 0.55s infinite;
+    line-draw 0.8s ease-out forwards,
+    line-glow 1.2s ease-in-out 0.8s infinite;
 }
 @keyframes line-draw {
   to { stroke-dashoffset: 0; }
@@ -235,8 +255,14 @@ button:disabled {
   75%, 100% { transform: translateX(100%); }
 }
 @keyframes sym-bounce {
-  0%, 100% { transform: scale(1.14) translateY(0); }
-  50% { transform: scale(1.22) translateY(-3%); }
+  0%, 100% { transform: scale(1.12) translateY(0); }
+  50% { transform: scale(1.2) translateY(-3%); }
+}
+@keyframes win-in {
+  from { opacity: 0.35; transform: scale(0.9); box-shadow: 0 0 0 0 rgba(34, 229, 139, 0); }
+}
+@keyframes win-ring-in {
+  from { opacity: 0; }
 }
 
 /* Цифра виграшу, що вилітає з барабанів */
@@ -496,7 +522,8 @@ button:disabled {
 [data-theme="xmas"] .win-cell::before {
   background: conic-gradient(from var(--angle), #ffd34d, #ffffff 12%, #ff3b4e 25%, transparent 38%, #35c26b 55%, #ffd34d 70%, #ffffff 82%, #ffd34d);
 }
-[data-theme="xmas"] .sym-win {
+[data-theme="xmas"] .sym-win,
+[data-theme="xmas"] .sym-win-settled {
   filter: drop-shadow(0 0 8px rgba(255, 211, 77, 0.95)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
 }
 [data-theme="xmas"] .win-line {

@@ -16,6 +16,9 @@ const REELS = CAR_SLOT.reels.length;
 /** Тривалість обертання барабана i (мс): кожен наступний зупиняється пізніше. */
 export const reelDuration = (i: number) => 900 + i * 260;
 export const TOTAL_SPIN_MS = reelDuration(REELS - 1) + 120;
+/** Скільки триває показ усіх виграшних клітинок і кожної лінії окремо. */
+const ALL_PHASE_MS = 1800;
+const LINE_MS = 1700;
 
 export interface ReelsWin {
   lines: { line: number; symbol: LineSymbol; count: number; win: number }[];
@@ -32,12 +35,14 @@ function Reel({
   spinId,
   isWin,
   dim,
+  settled,
 }: {
   index: number;
   symbols: SlotSymbol[];
   spinId: number;
   isWin: (row: number) => boolean;
   dim: boolean;
+  settled: boolean;
 }) {
   const { sym } = useTheme();
   // Стрічка зверху вниз: [нові 3] + [символи з реальної стрічки барабана] + [попередні 3].
@@ -98,11 +103,11 @@ function Reel({
             <div
               key={i}
               className={`reel-cell relative m-1 flex h-[calc(var(--cell)-0.5rem)] items-center justify-center rounded-xl ${
-                win ? "win-cell" : visible && dim ? "dim-cell" : ""
+                win ? `win-cell ${settled ? "win-settled" : ""}` : visible && dim ? "dim-cell" : ""
               }`}
               title={sym(s).label}
             >
-              <span className={`sym text-[calc(var(--cell)*0.55)] leading-none ${win ? "sym-win" : ""}`}>
+              <span className={`sym text-[calc(var(--cell)*0.55)] leading-none ${win ? (settled ? "sym-win-settled" : "sym-win") : ""}`}>
                 {sym(s).emoji}
               </span>
             </div>
@@ -125,18 +130,30 @@ export function Reels({ grid, spinId, win }: { grid: Grid; spinId: number; win: 
   const { tr, loc } = useI18n();
   const { sym } = useTheme();
   const lines = useMemo(() => win?.lines ?? [], [win]);
-  // -1 = показати все одразу; 0..n-1 = активна лінія
+  // Показ виграшу — один раз, без нескінченного циклу:
+  // -1 = усі виграшні клітинки; 0..n-1 = кожна лінія по черзі; settled = спокійний фінал.
   const [active, setActive] = useState(-1);
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
     setActive(-1);
-    if (!win || win.lines.length === 0) return;
-    let i = -1;
-    const t = setInterval(() => {
-      i = (i + 1) % win.lines.length;
-      setActive(i);
-    }, 1300);
-    return () => clearInterval(t);
+    setSettled(false);
+    if (!win) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const n = win.lines.length;
+    // з однією лінією окремий показ не потрібен — вона й так уся підсвічена
+    const showLines = n > 1;
+    if (showLines) {
+      for (let i = 0; i < n; i++) timers.push(setTimeout(() => setActive(i), ALL_PHASE_MS + i * LINE_MS));
+    }
+    const end = ALL_PHASE_MS + (showLines ? n * LINE_MS : n === 1 ? LINE_MS : 0);
+    timers.push(
+      setTimeout(() => {
+        setActive(-1);
+        setSettled(true);
+      }, end),
+    );
+    return () => timers.forEach(clearTimeout);
   }, [win]);
 
   const cells = useMemo(() => {
@@ -151,7 +168,7 @@ export function Reels({ grid, spinId, win }: { grid: Grid; spinId: number; win: 
     return set;
   }, [active, lines, win]);
 
-  const activeLine = active >= 0 ? lines[active] : null;
+  const activeLine = settled ? null : active >= 0 ? lines[active] : lines.length === 1 ? lines[0] : null;
   const hasWin = cells.size > 0;
 
   return (
@@ -165,6 +182,7 @@ export function Reels({ grid, spinId, win }: { grid: Grid; spinId: number; win: 
               spinId={spinId}
               symbols={grid.map((row) => row[reel])}
               isWin={(row) => cells.has(`${row},${reel}`)}
+              settled={settled}
               dim={hasWin}
             />
           ))}
@@ -180,7 +198,10 @@ export function Reels({ grid, spinId, win }: { grid: Grid; spinId: number; win: 
           >
             <polyline
               className="win-line"
-              points={CAR_SLOT.paylines[activeLine.line].map((row, reel) => `${reel * 100 + 50},${row * 100 + 50}`).join(" ")}
+              points={CAR_SLOT.paylines[activeLine.line]
+                .slice(0, activeLine.count) // лише через виграшні клітинки
+                .map((row, reel) => `${reel * 100 + 50},${row * 100 + 50}`)
+                .join(" ")}
               fill="none"
               stroke="#22e58b"
               strokeWidth="7"
