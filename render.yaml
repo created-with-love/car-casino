@@ -5,7 +5,8 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    # postinstall у корені збирає packages/slot-engine; міграції — під час білду.
+    # `pnpm --filter api build` сам збирає packages/slot-engine (не покладаємось на postinstall —
+    # з кешем node_modules Render його не запускає); міграції — під час білду.
     buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter api build && pnpm --filter api db:deploy
     startCommand: node apps/api/dist/main.js
     healthCheckPath: /health
