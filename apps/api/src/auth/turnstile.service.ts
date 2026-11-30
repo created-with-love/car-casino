@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { tr } from '../common/i18n';
 
 /**
  * Cloudflare Turnstile (безкоштовний захист від ботів). Вимкнений, якщо ключі не задані,
@@ -16,7 +17,7 @@ export class TurnstileService {
 
   async verify(token: string | undefined, ip?: string) {
     if (!this.enabled) return;
-    if (!token) throw new BadRequestException('Підтвердь, що ти не бот');
+    if (!token) throw new BadRequestException(tr('Підтвердь, що ти не бот', 'Please confirm you’re not a bot'));
     const body = new URLSearchParams({ secret: this.secret!, response: token });
     if (ip) body.set('remoteip', ip);
     try {
@@ -27,6 +28,8 @@ export class TurnstileService {
     } catch (e) {
       this.log.error(`Turnstile verification failed: ${e instanceof Error ? e.message : e}`);
     }
-    throw new BadRequestException('Перевірку на бота не пройдено. Онови сторінку і спробуй ще раз');
+    throw new BadRequestException(
+      tr('Перевірку на бота не пройдено. Онови сторінку і спробуй ще раз', 'The bot check failed. Reload the page and try again'),
+    );
   }
 }

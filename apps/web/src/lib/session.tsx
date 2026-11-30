@@ -55,4 +55,4 @@ export function useSession() {
   return ctx;
 }
 
-export const formatChips = (n: number) => n.toLocaleString("uk-UA");
+export const formatChips = (n: number, loc = "en-US") => n.toLocaleString(loc);

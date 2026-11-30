@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import { loadScript } from "@/lib/useAuthConfig";
 
 interface GoogleId {
@@ -24,6 +25,9 @@ export function GoogleButton({
   onError: (message: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const { lang, tr } = useI18n();
+  const trRef = useRef(tr);
+  trRef.current = tr;
   const [busy, setBusy] = useState(false);
   const cbs = useRef({ onSuccess, onError });
   cbs.current = { onSuccess, onError };
@@ -43,7 +47,7 @@ export function GoogleButton({
               cbs.current.onSuccess();
             } catch (e) {
               setBusy(false);
-              cbs.current.onError(e instanceof Error ? e.message : "Не вдалося увійти через Google");
+              cbs.current.onError(e instanceof Error ? e.message : trRef.current("Не вдалося увійти через Google", "Could not sign in with Google"));
             }
           },
         });
@@ -52,15 +56,15 @@ export function GoogleButton({
           size: "large",
           shape: "pill",
           text: "continue_with",
-          locale: "uk",
+          locale: lang,
           width: Math.min(ref.current.offsetWidth || 320, 400),
         });
       })
-      .catch(() => cbs.current.onError("Не вдалося завантажити вхід через Google"));
+      .catch(() => cbs.current.onError(trRef.current("Не вдалося завантажити вхід через Google", "Could not load Google sign-in")));
     return () => {
       cancelled = true;
     };
-  }, [clientId]);
+  }, [clientId, lang]);
 
   // iframe Google світлий; при різних color-scheme браузер малює під ним білий фон.
   return (

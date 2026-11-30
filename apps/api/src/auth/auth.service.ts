@@ -12,6 +12,7 @@ import { WalletService } from '../wallet/wallet.service';
 import { DUMMY_PASSWORD_HASH, SESSION_TTL_MS } from '../common/constants';
 import { hashPassword, randomToken, sha256, verifyPassword } from '../common/crypto';
 import type { Tx } from '../common/tx';
+import { tr } from '../common/i18n';
 import { TurnstileService } from './turnstile.service';
 
 export interface SessionUser {
@@ -50,7 +51,7 @@ export class AuthService {
       const user = await this.prisma.$transaction((tx) => this.createUser(tx, { username, passwordHash }));
       return this.createSession(user.id);
     } catch (e) {
-      if (isUniqueViolation(e)) throw new ConflictException('Це ім’я вже зайняте');
+      if (isUniqueViolation(e)) throw new ConflictException(tr('Це ім’я вже зайняте', 'This username is already taken'));
       throw e;
     }
   }
@@ -59,26 +60,28 @@ export class AuthService {
     await this.turnstile.verify(captcha, ip);
     const user = await this.prisma.user.findUnique({ where: { username } });
     if (user && !user.passwordHash) {
-      throw new UnauthorizedException('Цей акаунт створено через Google — натисни «Увійти через Google»');
+      throw new UnauthorizedException(
+        tr('Цей акаунт створено через Google — натисни «Увійти через Google»', 'This account was created with Google — use “Continue with Google”'),
+      );
     }
     // Однакова помилка (і однаковий час) для неіснуючого імені та невірного пароля.
     const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
-    if (!user || !ok) throw new UnauthorizedException('Невірне ім’я або пароль');
+    if (!user || !ok) throw new UnauthorizedException(tr('Невірне ім’я або пароль', 'Wrong username or password'));
     return this.createSession(user.id);
   }
 
   /** «Увійти через Google»: перевіряє ID token і входить в існуючий акаунт або створює новий. */
   async google(credential: string) {
-    if (!this.googleClientId) throw new BadRequestException('Вхід через Google не налаштовано');
+    if (!this.googleClientId) throw new BadRequestException(tr('Вхід через Google не налаштовано', 'Google sign-in is not configured'));
     let payload: TokenPayload | undefined;
     try {
       const ticket = await this.googleClient.verifyIdToken({ idToken: credential, audience: this.googleClientId });
       payload = ticket.getPayload();
     } catch {
-      throw new UnauthorizedException('Не вдалося підтвердити вхід через Google');
+      throw new UnauthorizedException(tr('Не вдалося підтвердити вхід через Google', 'Could not verify the Google sign-in'));
     }
     if (!payload?.sub || !payload.email_verified) {
-      throw new UnauthorizedException('Google-акаунт без підтвердженого email');
+      throw new UnauthorizedException(tr('Google-акаунт без підтвердженого email', 'This Google account has no verified email'));
     }
     const googleId = payload.sub;
 

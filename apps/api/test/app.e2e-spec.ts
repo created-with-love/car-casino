@@ -73,6 +73,21 @@ describe('Car Casino API (e2e)', () => {
       await request(server).get('/auth/me').expect(401);
     });
 
+    it('повідомлення англійською за замовчуванням і українською з cookie lang=uk', async () => {
+      const server = app.getHttpServer();
+      const body = { username: 'nobody_here', password: 'wrong-pass-1' };
+      const en = await request(server).post('/auth/login').send(body).expect(401);
+      expect(en.body.message).toBe('Wrong username or password');
+      const uk = await request(server).post('/auth/login').set('Cookie', 'lang=uk').send(body).expect(401);
+      expect(uk.body.message).toBe('Невірне ім’я або пароль');
+      const v = await request(server)
+        .post('/auth/register')
+        .set('Cookie', 'lang=uk')
+        .send({ username: 'ab', password: 'password123' })
+        .expect(400);
+      expect(v.body.message).toContain('Ім’я має бути від 3 до 20 символів');
+    });
+
     it('logout робить сесію недійсною', async () => {
       const { agent } = await newPlayer();
       await agent.post('/auth/logout').expect(200);

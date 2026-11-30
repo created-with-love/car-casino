@@ -1,15 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0b0f;
-  --foreground: #f4f4f5;
+  --background: #07060d;
+  --foreground: #f6f5fb;
+  --neon-amber: #ffb020;
+  --neon-pink: #ff3d81;
+  --neon-cyan: #2de2e6;
+  --win: #22e58b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-win: var(--win);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
 }
 
 html {
@@ -17,18 +23,374 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 50% -200px, rgba(245, 158, 11, 0.12), transparent),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@keyframes win-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.0); }
-  50% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.9); }
+/* Tailwind 4 скидає курсор у кнопок на default — повертаємо «руку» всьому клікабельному */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="radio"]:not(:disabled),
+a,
+summary {
+  cursor: pointer;
 }
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* ---------- Компоненти ---------- */
+
+.font-display {
+  font-family: var(--font-display), var(--font-geist-sans), sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.text-gradient {
+  background: linear-gradient(92deg, #ffe08a 0%, var(--neon-amber) 35%, var(--neon-pink) 75%, #b46bff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Скляна картка з тонкою неоновою рамкою, що підсвічується на hover */
+.glass {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
+    rgba(13, 10, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.7);
+}
+
+.card-hover {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+@media (hover: hover) {
+  .card-hover:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 176, 32, 0.45);
+    box-shadow:
+      0 18px 50px -14px rgba(255, 61, 129, 0.35),
+      0 0 0 1px rgba(255, 176, 32, 0.15);
+  }
+}
+
+/* Головна кнопка: градієнт + відблиск, що пробігає */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffc94a 0%, #ff8a1f 55%, #ff4d2e 100%);
+  color: #1a0d00;
+  box-shadow:
+    0 10px 30px -8px rgba(255, 106, 31, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition:
+    transform 0.15s,
+    box-shadow 0.2s,
+    filter 0.2s;
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: shine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08) saturate(1.1);
+    box-shadow:
+      0 16px 40px -8px rgba(255, 106, 31, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+}
+.btn-primary:not(:disabled):active {
+  transform: translateY(1px) scale(0.98);
+}
+.btn-primary:disabled::after {
+  animation: none;
+}
+
+.btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.04);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+@media (hover: hover) {
+  .btn-ghost:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+}
+.btn-ghost:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* ---------- Барабани ---------- */
+
+.reels-frame {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: 2px;
+  background: conic-gradient(from var(--angle, 0deg), var(--neon-amber), var(--neon-pink), #8b5cf6, var(--neon-cyan), var(--neon-amber));
+  animation: frame-spin 8s linear infinite;
+  box-shadow:
+    0 0 40px -6px rgba(255, 61, 129, 0.45),
+    0 0 80px -20px rgba(255, 176, 32, 0.4);
+}
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.reel-cell {
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+/* Виграшна клітинка: неонова рамка, що обертається, сяйво зсередини і відблиск */
 .win-cell {
-  animation: win-pulse 0.9s ease-in-out infinite;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(34, 229, 139, 0.55) 0%, rgba(16, 140, 90, 0.28) 45%, rgba(8, 40, 30, 0.6) 100%);
+  box-shadow:
+    0 0 24px 2px rgba(34, 229, 139, 0.55),
+    inset 0 0 18px rgba(170, 255, 210, 0.35);
+  animation: win-pop 1.1s ease-in-out infinite;
+  overflow: hidden;
+}
+.win-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: conic-gradient(from var(--angle), #22e58b, #eaff7a 12%, #22e58b 25%, transparent 38%, #2de2e6 55%, #22e58b 70%, #eaff7a 82%, #22e58b);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: frame-spin 1.8s linear infinite;
+}
+.win-cell::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: glint 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.sym {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1), filter 0.3s;
+}
+.sym-win {
+  transform: scale(1.14);
+  filter: drop-shadow(0 0 8px rgba(34, 229, 139, 0.95)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
+  animation: sym-bounce 1.1s ease-in-out infinite;
+}
+.dim-cell {
+  opacity: 0.32;
+  filter: saturate(0.3) blur(0.4px);
+}
+
+/* Виграшна лінія: малюється зліва направо і пульсує */
+.win-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 4px #22e58b) drop-shadow(0 0 10px rgba(34, 229, 139, 0.8));
+  animation:
+    line-draw 0.55s ease-out forwards,
+    line-glow 1.2s ease-in-out 0.55s infinite;
+}
+@keyframes line-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes line-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+@keyframes glint {
+  0%, 40% { transform: translateX(-100%); }
+  75%, 100% { transform: translateX(100%); }
+}
+@keyframes sym-bounce {
+  0%, 100% { transform: scale(1.14) translateY(0); }
+  50% { transform: scale(1.22) translateY(-3%); }
+}
+
+/* Цифра виграшу, що вилітає з барабанів */
+.float-win {
+  animation: float-win 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  text-shadow:
+    0 0 18px rgba(34, 229, 139, 0.9),
+    0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.tier-banner {
+  animation: tier-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.shake {
+  animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.bump {
+  animation: bump 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.glow-pulse {
+  animation: glow-pulse 1.8s ease-in-out infinite;
+}
+
+/* ---------- Ключові кадри ---------- */
+
+@keyframes shine {
+  0%, 55% { transform: translateX(-120%); }
+  80%, 100% { transform: translateX(120%); }
+}
+@keyframes frame-spin {
+  to { --angle: 360deg; }
+}
+@keyframes win-pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+@keyframes float-win {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+  15% { opacity: 1; transform: translate(-50%, -10px) scale(1.15); }
+  70% { opacity: 1; transform: translate(-50%, -70px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -110px) scale(0.95); }
+}
+@keyframes tier-in {
+  0% { opacity: 0; transform: scale(0.4) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(3px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+  40%, 60% { transform: translate3d(5px, 0, 0); }
+}
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 32, 0.0); }
+  50% { box-shadow: 0 0 18px 2px rgba(255, 176, 32, 0.55); }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes reel-cycle {
+  0%, 18% { transform: translateY(0); }
+  25%, 43% { transform: translateY(-25%); }
+  50%, 68% { transform: translateY(-50%); }
+  75%, 93% { transform: translateY(-75%); }
+  100% { transform: translateY(0); }
+}
+.reel-cycle {
+  animation: reel-cycle 6s cubic-bezier(0.5, 0, 0.2, 1.3) infinite;
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.float-y {
+  animation: float-y 3.5s ease-in-out infinite;
+}
+.toast {
+  animation: toast-in 0.3s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+/* ---------- Фон: нічна траса ---------- */
+
+@keyframes road-move {
+  from { background-position: 0 0; }
+  to { background-position: 0 80px; }
+}
+@keyframes speed-line {
+  from { transform: translateX(-30vw); opacity: 0; }
+  10% { opacity: 1; }
+  to { transform: translateX(130vw); opacity: 0; }
+}
+@keyframes drive-right {
+  from { transform: translateX(-40vw); }
+  to { transform: translateX(140vw); }
+}
+@keyframes drive-left {
+  from { transform: translateX(140vw) scaleX(-1); }
+  to { transform: translateX(-40vw) scaleX(-1); }
+}
+@keyframes neon-flicker {
+  0%, 100% { opacity: 0.9; }
+  45% { opacity: 0.75; }
+  50% { opacity: 0.95; }
+}
+
+.bg-road {
+  background-image:
+    linear-gradient(rgba(255, 61, 129, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 226, 230, 0.22) 1px, transparent 1px);
+  background-size: 80px 80px;
+  transform: perspective(380px) rotateX(62deg);
+  transform-origin: 50% 0;
+  animation: road-move 2.4s linear infinite;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 100%);
+}
+.speed-line {
+  animation: speed-line linear infinite;
+}
+.car-right {
+  animation: drive-right linear infinite;
+}
+.car-left {
+  animation: drive-left linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .speed-line,
+  .car-right,
+  .car-left {
+    display: none;
+  }
 }

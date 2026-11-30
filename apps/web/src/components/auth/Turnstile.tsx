@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useI18n } from "@/lib/i18n";
 import { loadScript } from "@/lib/useAuthConfig";
 
 interface TurnstileApi {
@@ -11,6 +12,7 @@ interface TurnstileApi {
 /** Віджет Cloudflare Turnstile (безкоштовна перевірка на бота без «знайди світлофори»). */
 export function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (token: string | null) => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  const { lang } = useI18n();
   const cb = useRef(onToken);
   cb.current = onToken;
 
@@ -23,7 +25,7 @@ export function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (tok
       id = ts.render(ref.current, {
         sitekey: siteKey,
         theme: "dark",
-        language: "uk",
+        language: lang,
         callback: (t: string) => cb.current(t),
         "expired-callback": () => cb.current(null),
         "error-callback": () => cb.current(null),
@@ -33,7 +35,7 @@ export function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (tok
       cancelled = true;
       if (id) (window as unknown as { turnstile?: TurnstileApi }).turnstile?.remove(id);
     };
-  }, [siteKey]);
+  }, [siteKey, lang]);
 
   return <div ref={ref} className="flex min-h-[65px] justify-center" />;
 }

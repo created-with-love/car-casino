@@ -35,26 +35,34 @@ The symbols are generic car parts and car types. No real brands are used.
 ## Features
 
 - **Nitro Reels slot:** 5 reels × 3 rows, 20 paylines, 🏁 **Wild** (substitutes any symbol but the Scatter, and pays on its own), 🏆 **Scatter** (pays anywhere), and **10 "Nitro" free spins** at ×2 with retriggers.
-- **Animated reels:** each reel spins through its *real* strip and stops in sequence. Winning cells pulse, and the winning lines are listed under the reels. Space bar spins.
+- **Animated reels:**
+  - each reel spins through its *real* strip with motion blur and a springy stop;
+  - winning cells get a rotating neon ring, a glint and a glowing symbol, while the rest dims;
+  - every winning line is drawn across the reels in turn, with its pay;
+  - win celebrations scale with the multiplier: a floating "+N" → "Nice win!" with confetti → "Big win!" with a screen shake → "MEGA WIN!" with fireworks and a count-up, plus a fiery "NITRO!" when the bonus triggers;
+  - everything respects `prefers-reduced-motion`.
 - **Accounts:**
   - username + password;
   - **Sign in with Google**;
   - **Cloudflare Turnstile** bot check on sign-up and sign-in;
   - rate limits on auth and on spins.
 - **Wallet:** 10,000 chips on sign-up, +1,000 daily bonus, and a full ledger history.
-- **Provably fair panel:**
-  - shows the committed server-seed hash, the client seed and the next nonce;
-  - "Change seed" reveals the old server seed, and the browser checks its SHA-256 against the hash it was shown before playing.
+- **Fair play card:**
+  - one plain-language line for players, with a "How it works" section that explains the commit–reveal idea in three steps;
+  - inside it: the committed server-seed hash, the client seed and the next nonce;
+  - "Rotate seed" reveals the old server seed, and the browser checks its SHA-256 against the hash it was shown before playing.
 - **Bet history** with nonces, and a **paytable** rendered from the same config the engine uses.
-- **Mobile-first layout**, dark theme.
+- **English and Ukrainian:** the whole UI and the API's messages; an EN/UA switch in the header (remembered in a cookie, English by default).
+- **Night-race look:** a neon synthwave road, a city skyline and car silhouettes driving by, all in CSS/SVG. Mobile-first layout, audited at 320–1280 px in both languages.
 
-| Free spins | Provably fair |
+| Free spins | Fair play |
 |---|---|
 | <img src="docs/screenshots/free-spins.png" alt="Nitro free spins banner during the bonus round" width="100%"> | <img src="docs/screenshots/fairness.png" alt="Rotated seed: the revealed server seed matches the committed hash" width="100%"> |
 
 | Lobby | Mobile |
 |---|---|
-| <img src="docs/screenshots/lobby.png" alt="Lobby" width="100%"> | <img src="docs/screenshots/mobile-game.png" alt="Mobile game screen" width="260"> |
+| <img src="docs/screenshots/lobby.png" alt="Lobby" width="100%"> | <img src="docs/screenshots/mobile-game.png" alt="Mobile game screen with a winning line" width="260"> |
+| <img src="docs/screenshots/lobby-uk.png" alt="Lobby in Ukrainian" width="100%"> | <img src="docs/screenshots/mobile-lobby.png" alt="Mobile lobby" width="260"> |
 
 ## Architecture
 
@@ -138,7 +146,7 @@ A unit test runs 500,000 spins on a fixed seed and fails if the RTP drifts out o
 |---|---|---|
 | Slot engine (17) | Vitest | Line evaluation, Wild substitution and Wild-only lines, Scatter pays and free spins, multiple winning lines, seed hashing, determinism, uniform stop distribution, bet validation, the free-spin multiplier, the RTP bound |
 | API unit (7) | Jest | Turnstile verification (disabled, missing token, accepted, rejected, Cloudflare unreachable), Google username sanitizing |
-| API e2e (17) | Jest + Supertest on real PostgreSQL | Sign-up, login and logout; validation; daily bonus cooldown; spins and ledger invariant; idempotency; 30 concurrent spins; free spins; seed rotation and replay; Google sign-in (create, re-login, invalid token, unverified email); rate limiting (`429`) |
+| API e2e (18) | Jest + Supertest on real PostgreSQL | Sign-up, login and logout; validation; localized messages (EN default, UA via cookie); daily bonus cooldown; spins and ledger invariant; idempotency; 30 concurrent spins; free spins; seed rotation and replay; Google sign-in (create, re-login, invalid token, unverified email); rate limiting (`429`) |
 
 ```bash
 pnpm --filter @car-casino/slot-engine test
@@ -215,8 +223,7 @@ apps/web/
 ## Roadmap
 
 - [ ] Leaderboard (biggest win, most spins)
-- [ ] Dice: a provably fair over/under game
-- [ ] Crash: a shared real-time round over WebSockets
+- [ ] Sound effects (with a mute toggle)
 
 ## License
 
