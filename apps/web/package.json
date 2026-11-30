@@ -12,8 +12,8 @@
     "@car-casino/slot-engine": "workspace:*",
     "canvas-confetti": "^1.9.4",
     "next": "15.5.29",
-    "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
