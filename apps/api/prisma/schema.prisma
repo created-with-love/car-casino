@@ -1,0 +1,58 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Тільки віртуальні фішки — реальних грошей у системі немає.
+model User {
+  id        String        @id @default(uuid())
+  username  String        @unique
+  createdAt DateTime      @default(now())
+  ledger    LedgerEntry[]
+  bets      Bet[]
+}
+
+enum LedgerType {
+  BET
+  WIN
+  BONUS
+}
+
+/// Append-only журнал руху фішок. Баланс = SUM(amount) по користувачу.
+model LedgerEntry {
+  id        String     @id @default(uuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  /// Від'ємне для ставки, додатне для виграшу/бонусу (мінімальні одиниці фішок).
+  amount    BigInt
+  type      LedgerType
+  betId     String?
+  bet       Bet?       @relation(fields: [betId], references: [id])
+  createdAt DateTime   @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Bet {
+  id             String        @id @default(uuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  game           String
+  amount         BigInt
+  payout         BigInt
+  serverSeedHash String
+  clientSeed     String
+  nonce          Int
+  /// Повний SpinResult (grid, lineWins, scatter…) для історії та перевірки.
+  result         Json
+  idempotencyKey String        @unique
+  createdAt      DateTime      @default(now())
+  ledger         LedgerEntry[]
+
+  @@index([userId, createdAt])
+}
