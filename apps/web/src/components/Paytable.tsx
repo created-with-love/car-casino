@@ -3,6 +3,7 @@
 import { CAR_SLOT, type LineSymbol } from "@car-casino/slot-engine/browser";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import { SymbolGlyph } from "./SymbolGlyph";
 
 const ORDER: LineSymbol[] = ["WILD", "SPORTSCAR", "SUV", "HATCHBACK", "FUEL", "WHEEL", "WRENCH"];
 
@@ -31,7 +32,9 @@ export function Paytable() {
           {ORDER.map((s) => (
             <tr key={s} className="border-t border-white/5 transition-colors hover:bg-white/5">
               <td className="py-1.5 font-sans">
-                <span className="mr-2 text-lg">{sym(s).emoji}</span>
+                <span className="mr-2 inline-block w-6 text-center text-lg">
+                  <SymbolGlyph sym={sym(s)} />
+                </span>
                 {sym(s).label}
               </td>
               {([3, 4, 5] as const).map((n) => (

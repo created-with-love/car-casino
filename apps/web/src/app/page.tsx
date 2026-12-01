@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTr } from "@/lib/i18n-server";
 import { getThemeConfig } from "@/lib/theme-server";
+import { SymbolGlyph } from "@/components/SymbolGlyph";
 
 export default async function Lobby() {
   const { tr, lang } = await getTr();
@@ -10,7 +11,7 @@ export default async function Lobby() {
   const bonus = L(cfg.bonusName);
   const PERKS = [
     { icon: "🎁", title: tr("10 000 фішок на старті", "10,000 chips to start"), text: tr("І ще +1 000 щодня — просто зайди й натисни подарунок.", "Plus 1,000 more every day — just drop by and tap the gift.") },
-    { icon: cfg.id === "xmas" ? "❄️" : "🔥", title: tr(`Фріспіни «${bonus}»`, `${bonus} free spins`), text: tr(`Три ${S("SCATTER")} — і 10 безкоштовних обертів, де кожен виграш ×2.`, `Three ${S("SCATTER")} unlock 10 free spins where every win is doubled.`) },
+    { icon: cfg.bonusIcon, title: tr(`Фріспіни «${bonus}»`, `${bonus} free spins`), text: tr(`Три ${S("SCATTER")} — і 10 безкоштовних обертів, де кожен виграш ×2.`, `Three ${S("SCATTER")} unlock 10 free spins where every win is doubled.`) },
     { icon: S("WILD"), title: tr(`${cfg.symbols.WILD.uk.replace(" (Wild)", "")} = Wild`, `${cfg.symbols.WILD.en.replace(" (Wild)", "")} = Wild`), text: tr(`${S("WILD")} замінює будь-який символ, крім ${S("SCATTER")}, і добудовує лінію.`, `${S("WILD")} stands in for any symbol except ${S("SCATTER")} and completes the line.`) },
     { icon: "✅", title: tr("Чесні оберти", "Provably fair"), text: tr("Кожен результат можна перевірити: сервер наперед «запечатує» seed.", "Every result can be verified: the server seals its seed before you spin.") },
   ];
@@ -62,7 +63,7 @@ export default async function Lobby() {
                   <div className="reel-cycle flex h-[400%] flex-col" style={{ animationDelay: `${i * 0.25}s` }}>
                     {col.map((s, j) => (
                       <div key={j} className="grid h-1/4 place-items-center text-5xl sm:text-6xl">
-                        {cfg.symbols[s].emoji}
+                        <SymbolGlyph sym={cfg.symbols[s]} />
                       </div>
                     ))}
                   </div>

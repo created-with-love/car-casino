@@ -143,7 +143,7 @@ export default function CarSlotPage() {
 
       {freeSpins > 0 && (
         <div className="bonus-banner glow-pulse flex items-center gap-2 rounded-2xl border border-orange-400/50 bg-gradient-to-r from-orange-600/30 via-red-600/20 to-orange-600/30 px-4 py-2.5 text-sm text-orange-100">
-          <span className="text-xl">{cfg.id === "xmas" ? "❄️" : "🔥"}</span>
+          <span className="text-xl">{cfg.bonusIcon}</span>
           <span>
             {tr(`${bonusName}! Залишилось`, `${bonusName}! Free spins left:`)} <b className="font-display text-lg text-white">{freeSpins}</b>{" "}
             {tr(

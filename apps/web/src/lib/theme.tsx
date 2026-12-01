@@ -11,7 +11,7 @@ interface ThemeCtx {
   cfg: ThemeConfig;
   setTheme: (t: Theme) => void;
   /** Іконка й назва символу в поточній темі та мові. */
-  sym: (s: SlotSymbol) => { emoji: string; label: string };
+  sym: (s: SlotSymbol) => { emoji: string; label: string; icon?: import("@/components/DashIcons").DashIconName };
 }
 
 const Ctx = createContext<ThemeCtx | null>(null);
@@ -33,7 +33,11 @@ export function ThemeProvider({ initial, children }: { initial: Theme; children:
 
   const cfg = THEME_CONFIG[theme];
   const sym = useCallback(
-    (s: SlotSymbol) => ({ emoji: cfg.symbols[s].emoji, label: lang === "uk" ? cfg.symbols[s].uk : cfg.symbols[s].en }),
+    (s: SlotSymbol) => ({
+      emoji: cfg.symbols[s].emoji,
+      icon: cfg.symbols[s].icon,
+      label: lang === "uk" ? cfg.symbols[s].uk : cfg.symbols[s].en,
+    }),
     [cfg, lang],
   );
 

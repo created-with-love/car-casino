@@ -57,20 +57,23 @@ async function fireConfetti(tier: WinTier, nitro: boolean, cfg: ThemeConfig) {
   const shapes = cfg.confettiShapes
     ? [...cfg.confettiShapes.map((text) => shapeFromText({ text, scalar: 2 })), "circle" as const, "square" as const]
     : undefined;
-  const base = { colors, ...(shapes && { shapes, scalar: 1.6 }) };
+  // На вузьких екранах — удвічі менше частинок, щоб конфеті не засипало барабани
+  const k = window.innerWidth < 640 ? 0.5 : 1;
+  const n = (count: number) => Math.max(1, Math.round(count * k));
+  const base = { colors, ...(shapes && { shapes, scalar: k < 1 ? 1.15 : 1.5 }) };
 
   if (tier === "win" || (nitro && tier !== "big" && tier !== "mega")) {
-    confetti({ ...base, particleCount: 70, spread: 70, startVelocity: 38, origin: { y: 0.55 } });
+    confetti({ ...base, particleCount: n(70), spread: 70, startVelocity: 38, origin: { y: 0.55 } });
   }
   if (tier === "big") {
-    confetti({ ...base, particleCount: 90, angle: 60, spread: 60, startVelocity: 55, origin: { x: 0, y: 0.7 } });
-    confetti({ ...base, particleCount: 90, angle: 120, spread: 60, startVelocity: 55, origin: { x: 1, y: 0.7 } });
+    confetti({ ...base, particleCount: n(90), angle: 60, spread: 60, startVelocity: 55, origin: { x: 0, y: 0.7 } });
+    confetti({ ...base, particleCount: n(90), angle: 120, spread: 60, startVelocity: 55, origin: { x: 1, y: 0.7 } });
   }
   if (tier === "mega") {
     const end = Date.now() + 1800;
     const frame = () => {
-      confetti({ ...base, particleCount: 6, angle: 60, spread: 70, startVelocity: 60, origin: { x: 0, y: 0.75 } });
-      confetti({ ...base, particleCount: 6, angle: 120, spread: 70, startVelocity: 60, origin: { x: 1, y: 0.75 } });
+      confetti({ ...base, particleCount: n(6), angle: 60, spread: 70, startVelocity: 60, origin: { x: 0, y: 0.75 } });
+      confetti({ ...base, particleCount: n(6), angle: 120, spread: 70, startVelocity: 60, origin: { x: 1, y: 0.75 } });
       if (Date.now() < end) requestAnimationFrame(frame);
     };
     frame();
@@ -79,7 +82,7 @@ async function fireConfetti(tier: WinTier, nitro: boolean, cfg: ThemeConfig) {
         () =>
           confetti({
             ...base,
-            particleCount: 120,
+            particleCount: n(120),
             spread: 360,
             startVelocity: 35,
             ticks: 90,
@@ -163,7 +166,7 @@ export function WinFx({
           <div className="tier-banner flex max-w-[90%] flex-col items-center gap-0.5 rounded-2xl bg-black/60 px-4 py-2 text-center backdrop-blur-sm sm:gap-1 sm:rounded-3xl sm:px-6 sm:py-4">
             {nitro && (
               <span className="font-display bg-gradient-to-r from-yellow-300 via-orange-400 to-red-500 bg-clip-text text-3xl text-transparent sm:text-5xl">
-                {cfg.id === "xmas" ? "❄️" : "🔥"} {lang === "uk" ? cfg.bonusShout.uk : cfg.bonusShout.en} {cfg.id === "xmas" ? "❄️" : "🔥"}
+                {cfg.bonusIcon} {lang === "uk" ? cfg.bonusShout.uk : cfg.bonusShout.en} {cfg.bonusIcon}
               </span>
             )}
             {nitro && (

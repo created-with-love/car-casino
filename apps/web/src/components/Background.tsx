@@ -6,6 +6,7 @@
 
 import type { Theme } from "@/lib/theme-shared";
 import { WinterBackground } from "./WinterBackground";
+import { DashBackground } from "./DashBackground";
 
 type CarKind = "sport" | "suv";
 
@@ -146,5 +147,7 @@ function CarBackground() {
 }
 
 export function Background({ theme }: { theme: Theme }) {
-  return theme === "xmas" ? <WinterBackground /> : <CarBackground />;
+  if (theme === "xmas") return <WinterBackground />;
+  if (theme === "dash") return <DashBackground />;
+  return <CarBackground />;
 }

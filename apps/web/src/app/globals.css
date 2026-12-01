@@ -558,3 +558,125 @@ button:disabled {
     box-shadow: 0 -12px 30px -10px rgba(0, 0, 0, 0.8);
   }
 }
+
+/* ---------- Тема «Check Engine» ---------- */
+
+/* Тахометр «газує»: холості → перегазовка → відсічка */
+@keyframes needle-rpm {
+  0%, 100% { transform: rotate(-105deg); }
+  12% { transform: rotate(-100deg); }
+  30% { transform: rotate(40deg); }
+  36% { transform: rotate(88deg); }
+  40% { transform: rotate(78deg); }
+  44% { transform: rotate(90deg); }
+  60% { transform: rotate(-60deg); }
+  75% { transform: rotate(10deg); }
+  85% { transform: rotate(-95deg); }
+}
+.needle-rpm {
+  animation: needle-rpm 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes needle-speed {
+  0%, 100% { transform: rotate(-40deg); }
+  50% { transform: rotate(35deg); }
+}
+.needle-speed {
+  animation: needle-speed 14s ease-in-out infinite;
+}
+/* Лампочки помилок блимають нерівно, як на справжній приладці перед поїздкою на СТО */
+@keyframes dash-light {
+  0%, 18% { opacity: 1; }
+  20%, 34% { opacity: 0.12; }
+  36%, 60% { opacity: 1; }
+  62%, 64% { opacity: 0.2; }
+  66%, 100% { opacity: 1; }
+}
+.dash-light {
+  animation: dash-light 3s steps(1, end) infinite;
+}
+.dash-road {
+  background-image:
+    linear-gradient(rgba(255, 179, 0, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 59, 48, 0.14) 1px, transparent 1px);
+}
+[data-theme="dash"] {
+  --background: #050508;
+  --neon-amber: #ffb300;
+  --neon-pink: #ff3b30;
+  --neon-cyan: #3aa0ff;
+}
+[data-theme="dash"] .text-gradient {
+  background-image: linear-gradient(92deg, #ffe08a 0%, #ffb300 40%, #ff6a00 70%, #ff3b30 100%);
+}
+[data-theme="dash"] .btn-primary {
+  /* кнопка «ENGINE START» */
+  background: radial-gradient(circle at 50% 30%, #ff6b5e 0%, #e0261b 55%, #8f0f08 100%);
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+  box-shadow:
+    0 10px 30px -8px rgba(255, 59, 48, 0.7),
+    0 0 0 2px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+[data-theme="dash"] .reels-frame {
+  background: conic-gradient(from var(--angle, 0deg), #ffb300, #ff3b30, #3aa0ff, #34c759, #ffb300);
+  box-shadow:
+    0 0 40px -6px rgba(255, 179, 0, 0.45),
+    0 0 80px -20px rgba(255, 59, 48, 0.4);
+}
+[data-theme="dash"] .glass {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 3px, rgba(0, 0, 0, 0.12) 3px 6px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)),
+    rgba(12, 12, 18, 0.86);
+}
+@media (hover: hover) {
+  [data-theme="dash"] .card-hover:hover {
+    border-color: rgba(255, 179, 0, 0.5);
+    box-shadow:
+      0 18px 50px -14px rgba(255, 179, 0, 0.3),
+      0 0 0 1px rgba(255, 59, 48, 0.2);
+  }
+}
+/* Виграшна клітинка — як ввімкнена бурштинова лампа */
+[data-theme="dash"] .win-cell {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 179, 0, 0.45) 0%, rgba(160, 80, 0, 0.25) 45%, rgba(30, 14, 0, 0.6) 100%);
+  box-shadow:
+    0 0 24px 2px rgba(255, 179, 0, 0.55),
+    inset 0 0 18px rgba(255, 230, 170, 0.35);
+}
+[data-theme="dash"] .win-cell::before {
+  background: conic-gradient(from var(--angle), #ffb300, #fff1c2 12%, #ff3b30 25%, transparent 38%, #ffb300 55%, #34c759 70%, #fff1c2 82%, #ffb300);
+}
+[data-theme="dash"] .sym-win,
+[data-theme="dash"] .sym-win-settled {
+  filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 210, 120, 0.9));
+}
+[data-theme="dash"] .win-line {
+  stroke: #ffb300;
+  filter: drop-shadow(0 0 4px #ffb300) drop-shadow(0 0 10px rgba(255, 179, 0, 0.8));
+}
+[data-theme="dash"] .float-win {
+  color: #ffd166;
+  text-shadow:
+    0 0 18px rgba(255, 179, 0, 0.9),
+    0 2px 0 rgba(0, 0, 0, 0.6);
+}
+[data-theme="dash"] .bonus-banner {
+  border-color: rgba(52, 199, 89, 0.55);
+  background: linear-gradient(90deg, rgba(52, 199, 89, 0.22), rgba(255, 255, 255, 0.08), rgba(52, 199, 89, 0.22));
+  color: #e6ffee;
+}
+/* Невиграшні лампочки під час показу виграшу — «вимкнені» */
+[data-theme="dash"] .dim-cell {
+  opacity: 0.28;
+  filter: grayscale(0.8) brightness(0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needle-rpm,
+  .needle-speed,
+  .dash-light {
+    animation: none;
+  }
+}

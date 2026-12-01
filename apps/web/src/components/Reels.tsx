@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import { SymbolGlyph } from "./SymbolGlyph";
 import {
   CAR_SLOT,
   type Grid,
@@ -108,7 +109,7 @@ function Reel({
               title={sym(s).label}
             >
               <span className={`sym text-[calc(var(--cell)*0.55)] leading-none ${win ? (settled ? "sym-win-settled" : "sym-win") : ""}`}>
-                {sym(s).emoji}
+                <SymbolGlyph sym={sym(s)} />
               </span>
             </div>
           );
@@ -218,7 +219,7 @@ export function Reels({ grid, spinId, win }: { grid: Grid; spinId: number; win: 
             key={`cap-${spinId}-${active}`}
             className="tier-banner absolute bottom-3 left-1/2 z-[5] -translate-x-1/2 whitespace-nowrap rounded-full border border-emerald-400/50 bg-black/75 px-3 py-1 text-xs font-semibold text-emerald-200 shadow-[0_0_18px_rgba(34,229,139,0.4)] backdrop-blur sm:text-sm"
           >
-            {tr("Лінія", "Line")} {activeLine.line + 1} · {sym(activeLine.symbol).emoji}×{activeLine.count} · +
+            {tr("Лінія", "Line")} {activeLine.line + 1} · <SymbolGlyph sym={sym(activeLine.symbol)} />×{activeLine.count} · +
             {activeLine.win.toLocaleString(loc)}
           </div>
         )}
