@@ -191,7 +191,7 @@ Everything runs on free tiers, the same way as my other project, [Arkana](https:
 | Frontend | Vercel (Hobby) | Root directory `apps/web`; `API_URL` points to the API |
 | API | Render (free) | Blueprint in [`render.yaml`](./render.yaml); migrations run during the build |
 | Database | Neon (free) | Frankfurt region, next to Render; use the **direct** (non-pooled) connection string |
-| Keep-alive | cron-job.org | `GET /api/health` every 10 min. It deliberately doesn't touch the database, so Neon can still scale to zero. `/api/health/db` checks the DB on demand |
+| Cold starts | — | No keep-alive (it used up Render's free hours). Pages ping `/api/health` on load; if it is slow, a full-screen loader says the server is waking up and counts the seconds, disappears as soon as the API answers, and gives up with "Try again" after 3 minutes. `/api/health` doesn't touch the database, so Neon still scales to zero; `/api/health/db` checks the DB on demand |
 
 The web app sends a strict Content-Security-Policy that allows only Google Identity and Cloudflare Turnstile, plus HSTS, `frame-ancestors 'none'` and `noindex`.
 

@@ -130,6 +130,9 @@ sequenceDiagram
 | БД | Neon, регіон Frankfurt | direct connection string → `DATABASE_URL` на Render |
 | API | Render, Blueprint `render.yaml` | білд ставить залежності, збирає slot-engine та API, накочує міграції |
 | Web | Vercel, Root Directory `apps/web` | `API_URL=https://<api>.onrender.com` |
-| Keep-alive | cron-job.org | `GET https://<web>.vercel.app/api/health` кожні 10 хв |
+| Холодний старт | — | keep-alive немає (вичерпував безкоштовні години Render); лоадер пробудження пояснює 30–60 с |
 
-`/health` не звертається до БД, щоб пінгер не тримав Neon активним; `/health/db` перевіряє БД вручну.
+Keep-alive вимкнено: API засинає після 15 хв без запитів. `ServerWake` у кореневому layout пінгує `/api/health` при
+відкритті сторінки (і коли вкладка повертається після 10+ хв). Відповіді немає за 1,5 с — повноекранний лоадер
+«Прогріваємо двигун сервера… N с» з поясненням; зникає, щойно API відповів, а через 3 хв зупиняється з повідомленням і
+кнопкою «Спробувати ще раз». `/health` не звертається до БД, тож Neon і далі засинає; `/health/db` перевіряє БД вручну.
