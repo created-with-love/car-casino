@@ -8,8 +8,8 @@ export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Навмисно без БД: keep-alive пінгер будить Render, але не не дає Neon
-   * заснути (інакше згорають безкоштовні compute-години).
+   * Пінгує лоадер пробудження у web (ServerWake), щоб відрізнити сплячий Render від зламаного.
+   * Навмисно без БД: інакше кожне відкриття сторінки будило б Neon і палило безкоштовні compute-години.
    */
   @Get()
   check() {

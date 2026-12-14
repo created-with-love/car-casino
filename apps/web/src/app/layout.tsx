@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Russo_One } from "next/font/google";
 import { Background } from "@/components/Background";
 import { Header } from "@/components/Header";
+import { ServerWake } from "@/components/ServerWake";
 import { I18nProvider } from "@/lib/i18n";
 import { getLang, getTr } from "@/lib/i18n-server";
 import { SessionProvider } from "@/lib/session";
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <ToastProvider>
                 <Header />
                 {children}
+                <ServerWake />
               </ToastProvider>
             </SessionProvider>
           </ThemeProvider>
