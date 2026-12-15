@@ -7,7 +7,9 @@ services:
     region: frankfurt
     # `pnpm --filter api build` сам збирає packages/slot-engine (не покладаємось на postinstall —
     # з кешем node_modules Render його не запускає); міграції — під час білду.
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter api build && pnpm --filter api db:deploy
+    # Build-образ Render має /usr/bin лише для читання (зі своїм pnpm), тож `corepack enable` не може записати туди
+    # свій shim і білд падає з EROFS. Ставимо shim у папку проєкту: той самий pnpm, що в packageManager.
+    buildCommand: mkdir -p .corepack-bin && corepack enable --install-directory .corepack-bin pnpm && export PATH="$PWD/.corepack-bin:$PATH" && pnpm install --frozen-lockfile --prod=false && pnpm --filter api build && pnpm --filter api db:deploy
     startCommand: node apps/api/dist/main.js
     healthCheckPath: /health
     envVars:

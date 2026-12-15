@@ -5,3 +5,4 @@ dist
 coverage
 *.tsbuildinfo
 apps/api/src/generated
+.corepack-bin/
